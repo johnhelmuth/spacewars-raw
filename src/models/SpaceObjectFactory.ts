@@ -1,7 +1,7 @@
 import {Star, type StarParamsType} from "./Star.ts";
 import {Torpedo, type TorpedoParamsType} from "./Torpedo.ts";
 import {Ship, type ShipParamsType} from "./Ship.ts";
-import type {ObjectSpec} from "./Scene.ts";
+import Scene, {type ObjectSpec} from "./Scene.ts";
 import {SpaceObjectViewFactory} from "../views/SpaceObjectViewFactory.ts";
 import type {SpaceObject} from "./SpaceObject.ts";
 
@@ -13,9 +13,21 @@ export type SpaceObjectConstructors = Ship | Torpedo | Star;
 export class SpaceObjectFactory {
 
   viewFactory: SpaceObjectViewFactory;
+  _scene?: Scene;
 
   constructor(viewFactory: SpaceObjectViewFactory) {
     this.viewFactory = viewFactory;
+
+  }
+
+  setScene(scene: Scene) : void {
+    this._scene = scene;
+  }
+  get scene() {
+    if (typeof this._scene === 'undefined') {
+      throw new Error('scene referenced on SpaceObjectFactory before it is initialized.');
+    }
+    return this._scene;
   }
 
   getSpaceObject(objectSpec: ObjectSpec) {
@@ -29,7 +41,10 @@ export class SpaceObjectFactory {
         obj = new Star();
         break;
       case 'torpedo':
-        obj = new Torpedo(params as TorpedoParamsType)
+        const {sourceName} = params as TorpedoParamsType;
+        ('SpaceObjectFactory.getSpaceObject() torpede params', params);
+        const source = this.scene.getObjectByName(sourceName);
+        obj = new Torpedo(params as TorpedoParamsType, source)
         break;
       default:
         throw new Error(`SpaceObjectFactory.getSpaceObject() unknown objectSelector ${objectName}`);

@@ -22,9 +22,9 @@ const objectDefinitions =
         objectName: 'ship',
         params: {
           name: 'ship-1',
-          position: {x: -1000, y: 0},
-          facing: 90,
-          velocity: {magnitude: 0, direction: 0},
+          position: {x: -600, y: 0},
+          facing: 0,
+          velocity: {magnitude: 100, direction: 0},
           mass: 1,
           driveParams: {
             acceleration: 9.8*2,
@@ -33,21 +33,21 @@ const objectDefinitions =
         },
         viewName: 'ship-1-view'
       },
-      // {
-      //   objectName: 'ship',
-      //   params: {
-      //     name: 'ship-2',
-      //     position: {x: 600, y: 0},
-      //     facing: 180,
-      //     velocity: {magnitude: 100, direction: 180},
-      //     mass: 1,
-      //     driveParams: {
-      //       acceleration: 9.8*2,
-      //       engineOn: false,
-      //     },
-      //   },
-      //   viewName: 'ship-2-view'
-      // },
+      {
+        objectName: 'ship',
+        params: {
+          name: 'ship-2',
+          position: {x: 600, y: 0},
+          facing: 180,
+          velocity: {magnitude: 100, direction: 180},
+          mass: 1,
+          driveParams: {
+            acceleration: 9.8*2,
+            engineOn: false,
+          },
+        },
+        viewName: 'ship-2-view'
+      },
       {
         objectName: 'star',
         params: {},
@@ -57,13 +57,17 @@ const objectDefinitions =
 
 const { screenEl, startStopButton, stepButton, roundScreenControl, ship1Controls, ship2Controls } = setupUI(sceneOptions);
 
-const objectFactory = new SpaceObjectFactory(new SpaceObjectViewFactory(
+const objectViewFactory = new SpaceObjectViewFactory(
     {dimensions, showGrid}
-));
+)
+const objectFactory = new SpaceObjectFactory(objectViewFactory);
 
-const scene = new Scene(sceneOptions, objectDefinitions, objectFactory,
+const scene = new Scene(sceneOptions, objectFactory,
     {screenEl, startStopButton, stepButton}
 );
+objectViewFactory.setParentElement(scene.sceneView.svg);
+objectFactory.setScene(scene);
+scene.createObjects(objectDefinitions);
 
 updateRoundScreen();
 roundScreenControl.addEventListener('change', (e: Event) => {
@@ -95,24 +99,23 @@ scene.addEventListener('removeObject', (e: Event) => {
   }
 })
 
-scene.render();
-
 type ShipCtlKeyBinding = {
   shipName: string,
-  action: 'rotate-left' | 'rotate-right' | 'rotate-slow' | 'drive' | 'torpedo'
+  action: 'rotate-left' | 'rotate-right' | 'rotate-slow' | 'drive' | 'torpedo',
+  noRepeat?: boolean
 };
 
 const shipsCtlKeyMap = new Map<string, ShipCtlKeyBinding>([
   ["KeyA", {"shipName": 'ship-1', "action": "rotate-left"}],
   ["KeyD", {"shipName": 'ship-1', "action": "rotate-right"}],
   ["KeyS", {"shipName": 'ship-1', "action": "drive"}],
-  ["KeyW", {"shipName": 'ship-1', "action": "torpedo"}],
+  ["KeyW", {"shipName": 'ship-1', "action": "torpedo", "noRepeat": true}],
   ["ShiftLeft", {"shipName": 'ship-1', "action": "rotate-slow"}],
 
   ["ArrowLeft", {"shipName": 'ship-2', "action": "rotate-left"}],
   ["ArrowRight", {"shipName": 'ship-2', "action": "rotate-right"}],
   ["ArrowDown", {"shipName": 'ship-2', "action": "drive"}],
-  ["ArrowUp", {"shipName": 'ship-2', "action": "torpedo"}],
+  ["ArrowUp", {"shipName": 'ship-2', "action": "torpedo", "noRepeat": true}],
   ["ShiftRight", {"shipName": 'ship-2', "action": "rotate-slow"}],
 ]);
 
@@ -135,6 +138,9 @@ document.addEventListener('keydown', (e: KeyboardEvent) => {
   if (typeof controlData !== 'undefined' && controlData.enabled) {
     const ship = scene.getObjectByName(binding.shipName) as Ship;
     if (typeof ship === 'undefined') {
+      return;
+    }
+    if (!!binding.noRepeat && e.repeat) {
       return;
     }
     switch (binding.action) {

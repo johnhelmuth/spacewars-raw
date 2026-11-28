@@ -6,6 +6,7 @@ import {SelfDestructEvent} from "../events/SelfDestructEvent.ts";
 import {SceneView} from "../views/SceneView.ts";
 import {type SpaceObjectViewNameType} from "../views/SpaceObjectViewFactory.ts";
 import {type AnySpaceObjectParamsType, SpaceObjectFactory, type SpaceObjectNameType} from "./SpaceObjectFactory.ts";
+import {Ship} from "./Ship.ts";
 
 export type SceneControls = {
   screenEl: HTMLElement,
@@ -40,7 +41,6 @@ export default class Scene extends EventTarget {
   objects: SpaceObject[] = [];
 
   constructor(options: SceneOptions,
-              objectSpecs = [] as ObjectSpec[],
               objectFactory: SpaceObjectFactory,
               sceneControls: SceneControls,
   ) {
@@ -57,8 +57,29 @@ export default class Scene extends EventTarget {
     this.sceneControls = sceneControls;
     this.sceneView = new SceneView(this, sceneControls.screenEl);
     this.objectFactory = objectFactory;
-    this.setObjects(objectSpecs || [] as ObjectSpec[]);
     this.setupSceneListeners();
+    this.render();
+  }
+
+  createObjects(objectSpecs: ObjectSpec[]) {
+    objectSpecs.forEach(objectSpec => {
+      this.addObject(this.objectFactory.getSpaceObject(objectSpec))
+    });
+  }
+
+  addObject(o: SpaceObject) {
+    this.setupObjectListeners(o);
+    o.render();
+    this.objects.push(o);
+  }
+
+  removeObject(o: SpaceObject) {
+    const idx = this.objects.indexOf(o);
+    if (idx >= 0) {
+      this.removeObjectListeners(o);
+      o.removed();
+      this.objects.splice(idx, 1);
+    }
   }
 
   getObjectByName(objName: string) {
@@ -117,25 +138,6 @@ export default class Scene extends EventTarget {
     return false;
   }
 
-  private setObjects(objectSpecs: ObjectSpec[]) {
-    objectSpecs.forEach(objectSpec => {
-      this.addObject(this.objectFactory.getSpaceObject(objectSpec))
-    });
-  }
-
-  addObject(o: SpaceObject) {
-    this.setupObjectListeners(o);
-    this.objects.push(o);
-  }
-
-  removeObject(o: SpaceObject) {
-    const idx = this.objects.indexOf(o);
-    if (idx >= 0) {
-      this.removeObjectListeners(o);
-      this.objects.splice(idx, 1);
-    }
-  }
-
   handleRemoveObjectEvent = (e: Event)=> {
     if (e instanceof RemoveObjectEvent) {
       this.removeObject(e.object);
@@ -171,6 +173,9 @@ export default class Scene extends EventTarget {
       if (typeof torpedoEvent.torpedoSpec !== 'undefined') {
         const torpedo = this.objectFactory.getSpaceObject(torpedoEvent.torpedoSpec);
         this.addObject(torpedo);
+        if (torpedoEvent.source instanceof Ship) {
+          torpedoEvent.source.tube.torpedoCreated()
+        }
         this.dispatchEvent(torpedoEvent.clone());
       }
     }

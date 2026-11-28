@@ -3,8 +3,8 @@ import {SpaceObject} from "../models/SpaceObject.ts";
 
 export class Ship2View extends SpaceObjectView {
 
-  constructor(object: SpaceObject, options: SpaceObjectViewOptions) {
-    super(object, options);
+  constructor(object: SpaceObject, options: SpaceObjectViewOptions, parentElement: HTMLElement | SVGElement) {
+    super(object, options, parentElement);
     this.vertices = [
       { x: 0, y: -30 },
       { x: 16, y: 30 },

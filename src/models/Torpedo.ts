@@ -1,20 +1,30 @@
 import {SpaceObject, type SpaceObjectParamsType} from "./SpaceObject.ts";
 import {SelfDestructEvent} from "../events/SelfDestructEvent.ts";
+import {Ship} from "./Ship.ts";
 
 const SELF_DESTRUCT_TIME = 2; // Seconds
 
-export type TorpedoParamsType = SpaceObjectParamsType;
+export type TorpedoParamsType = SpaceObjectParamsType & {
+  sourceName: string
+};
 
 export class Torpedo extends SpaceObject {
 
   timer: number;
+  source: SpaceObject | undefined;
 
-  constructor(params: TorpedoParamsType) {
+  constructor(params: TorpedoParamsType, source?: SpaceObject) {
     const { name, position, facing, velocity, mass } = params;
     super({ name, position, facing, velocity, mass });
     this.type = 'torpedo';
     this.timer = SELF_DESTRUCT_TIME;
-    console.log(`Woosh. Torpedo ${this.name} launched at ${performance.now()}`)
+    this.source = source;
+  }
+
+  removed() {
+    if (this.source instanceof Ship) {
+      this.source.tube.torpedoDestroyed();
+    }
   }
 
   tick(timePeriod: number) {
@@ -22,7 +32,6 @@ export class Torpedo extends SpaceObject {
     if (this.timer > 0) {
       this.timer -= timePeriod;
       if (this.timer <= 0) {
-        console.log(`Boom. ${this.name} self destructed.`);
         this.dispatchEvent(new SelfDestructEvent({ object: this }));
         this.destroy();
       }

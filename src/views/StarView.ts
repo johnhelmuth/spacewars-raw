@@ -4,8 +4,8 @@ import {SpaceObject} from "../models/SpaceObject.ts";
 const RADIUS = 32;
 export class StarView extends SpaceObjectView {
 
-  constructor(object: SpaceObject, options: SpaceObjectViewOptions) {
-    super(object, options);
+  constructor(object: SpaceObject, options: SpaceObjectViewOptions, parentElement: HTMLElement | SVGElement) {
+    super(object, options, parentElement);
     this.vertices = [
       { x: -RADIUS, y: -RADIUS },
       { x: RADIUS, y: RADIUS },
@@ -72,6 +72,4 @@ export class StarView extends SpaceObjectView {
       </g> 
     `;
   }
-
-  destroy() {}
 }

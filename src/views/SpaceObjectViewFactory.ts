@@ -5,7 +5,6 @@ import {Ship2View} from "./Ship2View.ts";
 import {Ship1View} from "./Ship1View.ts";
 import {StarView} from "./StarView.ts";
 
-
 const ViewNameToViewClassMap = {
   'ship-1-view': Ship1View,
   'ship-2-view': Ship2View,
@@ -14,19 +13,27 @@ const ViewNameToViewClassMap = {
 }
 export type SpaceObjectViewNameType = keyof typeof ViewNameToViewClassMap;
 
-export type SpaceObjectViewSelectorType = {
-  object: SpaceObject;
-  viewName: SpaceObjectViewNameType
-}
 export class SpaceObjectViewFactory {
   objectViewOptions: SpaceObjectViewOptions;
+  _parentElement?: HTMLElement | SVGElement;
 
   constructor(objectViewOptions: SpaceObjectViewOptions) {
     this.objectViewOptions = objectViewOptions;
   }
 
+  setParentElement(element: HTMLElement | SVGElement) {
+    this._parentElement = element;
+  }
+
+  get parentElement() {
+    if (typeof this._parentElement === 'undefined') {
+      throw new Error('Parent element must be defined before reference in SpaceObjectViewFactory.')
+    }
+    return this._parentElement;
+  }
+
   getSpaceObjectView(object: SpaceObject, viewName: SpaceObjectViewNameType) {
     const ctor = ViewNameToViewClassMap[viewName];
-    return new ctor(object, this.objectViewOptions);
+    return new ctor(object, this.objectViewOptions, this.parentElement);
   }
 }

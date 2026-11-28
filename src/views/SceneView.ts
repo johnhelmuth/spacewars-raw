@@ -27,7 +27,6 @@ import {CollisionEvent} from "../events/CollisionEvent.ts";
 export class SceneView extends Renderer {
   scene: Scene;
   engine: PhysicsEngine;
-  element: HTMLElement;
 
   animationRunning: boolean = false;
   animationIsStepping: boolean = false;
@@ -39,9 +38,8 @@ export class SceneView extends Renderer {
   _scaledBoundingBox: BoundingBox | undefined;
 
   constructor(scene: Scene, element: HTMLElement) {
-    super();
+    super(element);
     this.scene = scene;
-    this.element = element;
     this.engine = new PhysicsEngine(this.scene.boundingBox, this.scaledBoundingBox);
     this.engine.addEventListener('collision', this.handleCollisionEvent);
   }
@@ -57,7 +55,7 @@ export class SceneView extends Renderer {
   }
 
   get elementDimensions() {
-    if (typeof this.element !== 'undefined') {
+    if (typeof this.element !== 'undefined' && this.element instanceof HTMLElement) {
       const width = this.element.offsetWidth;
       const height = this.element.offsetHeight;
 
@@ -149,7 +147,7 @@ export class SceneView extends Renderer {
       this.engine.tick(this.scene, timestamp);
       this.dispatchEvent(new TickEvent(timestamp));
       this.lastTickTime = timestamp;
-      this.render();
+      this.updateRender();
       if (this.isRunning) {
         this.waitForFrameToUpdate();
       } else {
@@ -166,23 +164,25 @@ export class SceneView extends Renderer {
     this.animationFrameRequestId = undefined;
   }
 
-  render() {
-    const sceneSVG = [...this.scene]
-        .map(ov => {
-          return ov.render()
-        })
-        .join('\n');
-    this.element.innerHTML = `
+  /**
+   * Render the initial SVG object, store DOM object for same on a property.
+   */
+  renderString() {
+    const renderedSVG = `
           <svg
               xmlns="http://www.w3.org/2000/svg"
               width="100%" height="100%"
               viewBox="${this.bbToViewBox(this.scene.boundingBox)}"
               preserveAspectRatio="xMidYMid meet"
           >
-            ${sceneSVG}
-            ${this.grid()}
           </svg>
     `;
+    return renderedSVG;
+  }
+
+  updateRender() {
+    this.updateSelf({ viewBox: this.bbToViewBox(this.scene.boundingBox) });
+    this.scene.objects.forEach((object) => {object.updateRender()})
   }
 
   grid() {

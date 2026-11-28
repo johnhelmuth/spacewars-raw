@@ -131,6 +131,13 @@ export class SpaceObject extends EventTarget {
     this.view.startDestroyAnimation();
   }
 
+  /**
+   * Object is being removed from the scene.
+   *
+   * Child classes should cascade this call to components that need to know.
+   */
+  removed() {}
+
   // @ts-ignore
   tick(timePeriod: number) {
     if (! this.view.tick()) {
@@ -140,11 +147,15 @@ export class SpaceObject extends EventTarget {
   }
 
   globalCornersRotated() {
-    return this.view.globalCornersRotated();
+    return this.view.globalCornersRotated;
   }
 
   render() {
     return this.view.render();
+  }
+
+  updateRender() {
+    return this.view.updateRender();
   }
 
 }

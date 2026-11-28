@@ -36,8 +36,10 @@ export abstract class SpaceObjectView extends Renderer {
   // The system tick counter after which the object will be removed from the scene.
   destroyAfter = 0;
 
-  protected constructor(object: SpaceObject, options: SpaceObjectViewOptions) {
-    super();
+  changeShape = true;
+
+  protected constructor(object: SpaceObject, options: SpaceObjectViewOptions, parentElement: HTMLElement | SVGElement) {
+    super(parentElement);
     this.object = object;
     this.options = options;
     this.objectScaleWidth = 1;
@@ -55,7 +57,32 @@ export abstract class SpaceObjectView extends Renderer {
     return this._boundingBox;
   }
 
-  globalCornersRotated() {
+  get globalOffsetPos() {
+    const { x, y } = this.boundingBox;
+    return translateVector(this.object.position, new Vector({ x, y }));
+  }
+
+  get globalPositionAsAttributes() {
+    const p = this.globalOffsetPos;
+    return this.renderAttributes({
+      x: `${p.x}px`,
+      y: `${p.y}px`
+    })
+  }
+
+  get globalRotatePoint() {
+    return translateVector(this.object.position, new Vector(this.rotatePoint));
+  }
+
+  get scaledGlobalRotatePoint() {
+    const gRotatePoint = this.globalRotatePoint;
+    return {
+      x: gRotatePoint.x * this.objectScaleWidth,
+      y: gRotatePoint.y * this.objectScaleHeight,
+    };
+  }
+
+  get globalCornersRotated() {
     return rotateVertices(
       this.boundingBox.corners,
       this.rotatePoint,
@@ -64,48 +91,93 @@ export abstract class SpaceObjectView extends Renderer {
     );
   }
 
-  render() {
-    const facing = this.object.facing;
-    const gRotatePoint = translateVector(this.object.position, new Vector(this.rotatePoint));
-    const objectType = this.object.type;
-    const scaledRotatePoint = {
-      x: gRotatePoint.x * this.objectScaleWidth,
-      y: gRotatePoint.y * this.objectScaleHeight,
-    };
-    const bb = this.boundingBox;
-    const globalOffsetPos = translateVector(this.object.position, new Vector({x: bb.x, y: bb.y}));
-    const [topLeft, topRight, botLeft, botRight] = this.globalCornersRotated();
-    const rotBB = pointsToBoundingBox([topLeft, topRight, botLeft, botRight]);
-    let viewBox: string;
-    let shape: string;
-    let height = bb.height;
-    let width = bb.width;
-    if (! this.runningDestroyedAnimation) {
-      viewBox = this.bbToViewBox(bb);
-      shape = this.shape();
-    } else {
-      viewBox = this.explosionViewBox();
-      shape = this.explosionShape();
-      const explRadius = this.explosionRadius();
-      height = explRadius;
-      width = explRadius;
-    }
+  get globalRotatedBoundingBox() {
+    const [topLeft, topRight, botLeft, botRight] = this.globalCornersRotated;
+    return pointsToBoundingBox([topLeft, topRight, botLeft, botRight]);
+  }
+
+  get transformStyle() {
+    const { x, y } = this.scaledGlobalRotatePoint;
+    return `transform-origin: calc(${x}px) calc(${y}px); transform: rotate(${this.object.facing}deg);`
+  }
+
+  get viewBox() {
+    return (
+        ! this.runningDestroyedAnimation
+          ? this.bbToViewBox(this.boundingBox)
+          : this.explosionViewBox()
+    )
+  }
+
+  get height() {
+    return (
+        !this.runningDestroyedAnimation
+          ? this.boundingBox.height
+          : this.explosionRadius()
+    )
+  }
+
+  get width() {
+    return (
+        !this.runningDestroyedAnimation
+            ? this.boundingBox.width
+            : this.explosionRadius()
+    )
+  }
+
+  get shapeToRender() {
+    return (
+        !this.runningDestroyedAnimation
+            ? this.shape()
+            : this.explosionShape()
+    )
+  }
+
+  renderString() {
     return `
           <svg
-            class="space-object ${objectType}"
-            height="${height}" width="${width}"
-            x="${globalOffsetPos.x}px"
-            y="${globalOffsetPos.y}px"
-            style="transform-origin: calc(${scaledRotatePoint.x}px) calc(${scaledRotatePoint.y}px); transform: rotate(${facing}deg);"
-              viewBox="${viewBox}"
+            class="space-object ${this.object.type}"
+            id="${this.object.id}"
+            data-object-name="${this.object.name}"
+            ${this.renderAttributes({ height: this.height, width: this.width })}
+            ${this.globalPositionAsAttributes}
+            style="${this.transformStyle}"
+            viewBox="${this.viewBox}"
           >
             <g>
-              ${shape}
+              ${this.shapeToRender}
             </g>
-          </svg>
-          ${this.options.showGrid ? `
+          </svg> 
+    `;
+    //  + this.grid() // TODO: Put this back into the rendered space object.
+  }
+
+  updateRender() {
+    const {x, y} = this.globalOffsetPos;
+    const { height, width, transformStyle: style, viewBox } = this;
+    const shapeToRender = (! this.object.isStatic && this.changeShape)
+        ? this.shapeToRender
+        : undefined;
+    const attrs = {
+      height,
+      width,
+      x: `${x}px`,
+      y: `${y}px`,
+      style,
+      viewBox
+    }
+    this.updateSelf(attrs, shapeToRender);
+    this.changeShape = false;
+  }
+
+  grid() {
+    if (this.options.showGrid) {
+      const [topLeft, topRight, botLeft, botRight] = this.globalCornersRotated;
+      const rotBB = this.globalRotatedBoundingBox;
+      return `
             <svg 
               class="other-bb" 
+              ${this.renderAttributes({height: rotBB.height, width: rotBB.width})}
               height="${rotBB.height}" 
               width="${rotBB.width}"
               x="${rotBB.x}px" y="${rotBB.y}px"
@@ -123,8 +195,9 @@ export abstract class SpaceObjectView extends Renderer {
                   <circle cx="${botLeft.x}" cy="${botLeft.y}" r="3" fill="purple" />
                 </g>
               </svg>
-              ` : ''} 
-    `;
+      `
+    }
+    return '';
   }
 
   // The explosion animation tick is 1 through this.destroyedAnimationTicks.
@@ -161,12 +234,16 @@ export abstract class SpaceObjectView extends Renderer {
   }
 
   isCollision(ov: SpaceObjectView): boolean {
-    return polygonIntersects(this.globalCornersRotated(), ov.globalCornersRotated());
+    return polygonIntersects(this.globalCornersRotated, ov.globalCornersRotated);
   }
 
   tick() {
     this.animationTick += 1;
-    return !(this.object.destroyed && !this.runningDestroyedAnimation);
+    if ((this.object.destroyed && !this.runningDestroyedAnimation)) {
+      this.removeSelf();
+      return false;
+    }
+    return true;
   }
 
   get runningDestroyedAnimation() {
@@ -175,5 +252,6 @@ export abstract class SpaceObjectView extends Renderer {
 
   startDestroyAnimation() {
     this.destroyAfter = this.animationTick + this.destroyedAnimationTicks;
+    this.changeShape = true;
   }
 }
