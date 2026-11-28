@@ -6,9 +6,9 @@ import {Renderer} from "./Renderer.ts";
 import {CollisionEvent} from "../events/CollisionEvent.ts";
 
 /**
- * WorldView
+ * SceneView
  *
- * The WorldView class includes the scene the objects in it, and runs the simulation.
+ * The SceneView class includes the scene the objects in it, and runs the simulation.
  * options
  *   global behavior flags and metadata for the current world
  * scene
@@ -51,7 +51,7 @@ export class SceneView extends Renderer {
     if (typeof this._scaledBoundingBox !== 'undefined') {
       return this._scaledBoundingBox;
     }
-    throw new Error("No scaled bounding box in WorldView.")
+    throw new Error("No scaled bounding box in SceneView.")
   }
 
   get elementDimensions() {

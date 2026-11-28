@@ -1,0 +1,9 @@
+{
+  "dimensions": {
+    "width": 2000,
+    "height": 2000
+  },
+  "edgeInset": -16,
+  "showGrid": false,
+  "roundScreen": false
+}

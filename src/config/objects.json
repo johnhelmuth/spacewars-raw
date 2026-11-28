@@ -1,0 +1,49 @@
+[
+  {
+    "objectName": "ship",
+    "params": {
+      "name": "ship-1",
+      "position": {
+        "x": -600,
+        "y": 0
+      },
+      "facing": 0,
+      "velocity": {
+        "magnitude": 100,
+        "direction": 0
+      },
+      "mass": 1,
+      "driveParams": {
+        "acceleration": 19.6,
+        "engineOn": false
+      }
+    },
+    "viewName": "ship-1-view"
+  },
+  {
+    "objectName": "ship",
+    "params": {
+      "name": "ship-2",
+      "position": {
+        "x": 600,
+        "y": 0
+      },
+      "facing": 180,
+      "velocity": {
+        "magnitude": 100,
+        "direction": 180
+      },
+      "mass": 1,
+      "driveParams": {
+        "acceleration": 19.6,
+        "engineOn": false
+      }
+    },
+    "viewName": "ship-2-view"
+  },
+  {
+    "objectName": "star",
+    "params": {},
+    "viewName": "star-view"
+  }
+]

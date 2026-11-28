@@ -42,7 +42,6 @@ export class SpaceObjectFactory {
         break;
       case 'torpedo':
         const {sourceName} = params as TorpedoParamsType;
-        ('SpaceObjectFactory.getSpaceObject() torpede params', params);
         const source = this.scene.getObjectByName(sourceName);
         obj = new Torpedo(params as TorpedoParamsType, source)
         break;
