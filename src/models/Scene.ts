@@ -169,20 +169,20 @@ export default class Scene extends EventTarget {
     this.sceneView.render();
   }
 
-  get isRunning() {
-    return this.sceneView.isRunning;
+  get isRunningAnimation() {
+    return this.sceneView.isRunningAnimation;
   }
 
-  stopGame() {
+  stopAnimation() {
     this.sceneView.stop();
   }
 
-  startGame() {
+  startAnimation() {
     this.sceneView.start();
   }
 
-  stepGame() {
-    if (this.sceneView.isRunning) {
+  stepAnimation() {
+    if (this.sceneView.isRunningAnimation) {
       this.sceneView.stop();
     }
     this.sceneView.step();

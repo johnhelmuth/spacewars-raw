@@ -93,7 +93,7 @@ export class SceneView extends Renderer {
     };
   }
 
-  get isRunning() {
+  get isRunningAnimation() {
     return this.animationRunning;
   }
 
@@ -143,12 +143,12 @@ export class SceneView extends Renderer {
   }
 
   frameHandler(timestamp: DOMHighResTimeStamp) {
-    if (this.isRunning || this.isStepping) {
+    if (this.isRunningAnimation || this.isStepping) {
       this.engine.tick(this.scene, timestamp);
       this.dispatchEvent(new TickEvent(timestamp));
       this.lastTickTime = timestamp;
       this.updateRender();
-      if (this.isRunning) {
+      if (this.isRunningAnimation) {
         this.waitForFrameToUpdate();
       } else {
         this.animationFrameRequestId = undefined;

@@ -1,7 +1,7 @@
 import Scene, {type SceneSpec} from "./Scene.ts";
 import {SpaceObjectViewFactory} from "../views/SpaceObjectViewFactory.ts";
 import {SpaceObjectFactory} from "./SpaceObjectFactory.ts";
-import {GameView, type ShipCtlKeyBinding} from "../views/GameView.ts";
+import {type CtlKeyBindings, GameView} from "../views/GameView.ts";
 
 export interface GameOptions {
   dimensions: { width: number; height: number };
@@ -10,34 +10,56 @@ export interface GameOptions {
   roundScreen?: boolean;
 }
 
+export type GameViewType = "start-view" | "game-view";
+
 export class Game extends EventTarget {
 
   element: HTMLElement;
   options: GameOptions;
   gameData: SceneSpec;
+  keyBindings: CtlKeyBindings;
   objectFactory: SpaceObjectFactory;
   objectViewFactory: SpaceObjectViewFactory;
-  scene: Scene;
-  view: GameView
+  _scene?: Scene;
+  gameView: GameView;
 
-  constructor(el: HTMLElement, gameData: SceneSpec, options: GameOptions, ctlKeyBindings: Array<[string, ShipCtlKeyBinding]>) {
+  currentState = 'start-view' as GameViewType;
+
+  constructor(el: HTMLElement, gameData: SceneSpec, options: GameOptions, ctlKeyBindings: CtlKeyBindings) {
     super();
     this.element = el;
     this.options = options;
     this.gameData = gameData;
+    this.keyBindings = ctlKeyBindings;
     const {dimensions, showGrid = false} = this.options;
-
-    this.view = new GameView(this, this.element, this.options, ctlKeyBindings);
-
     this.objectViewFactory = new SpaceObjectViewFactory(
       {dimensions, showGrid}
     )
     this.objectFactory = new SpaceObjectFactory(this.objectViewFactory);
-
-    this.scene = new Scene(this.options, this.objectFactory, this.view.screenElement);
+    this.gameView = new GameView(this, this.element, this.options, this.keyBindings);
+    this._scene = new Scene(this.options, this.objectFactory, this.gameView.screenElement);
     this.objectViewFactory.setParentElement(this.scene.sceneView.svg);
+    this.startGame();
+  }
+
+  initPreGame() {
+
+  }
+
+  startGame() {
+    if (this.currentState !== 'start-view') {
+      throw new Error('Game is already running.');
+    }
     this.scene.createObjects(this.gameData);
-    this.view.initialize();
+    this.gameView.initialize();
+    this.currentState = 'game-view';
+  }
+
+  get scene() {
+    if (typeof this._scene === 'undefined') {
+      throw new Error('Scene is referenced before it has been defined.');
+    }
+    return this._scene;
   }
 
   get roundScreen() {
@@ -47,23 +69,23 @@ export class Game extends EventTarget {
     return false;
   }
 
-  get isRunning() {
-    return this.scene.isRunning;
+  get isRunningAnimation() {
+    return this.scene.isRunningAnimation;
   }
 
-  stopGame() {
-    this.scene.stopGame();
+  stopAnimation() {
+    this.scene.stopAnimation();
   }
 
-  startGame() {
-    this.scene.startGame();
+  startAnimation() {
+    this.scene.startAnimation();
   }
 
-  stepGame() {
-    if (this.isRunning) {
-      this.stopGame();
+  stepAnimation() {
+    if (this.isRunningAnimation) {
+      this.stopAnimation();
     }
-    this.scene.stepGame();
+    this.scene.stepAnimation();
   }
 
   getObjectByName(objName: string) {

@@ -96,13 +96,13 @@ export class GameView extends Renderer {
   }
 
   _startStopAnimation = () => {
-    if (this.game.isRunning) {
-      this.game.stopGame();
+    if (this.game.isRunningAnimation) {
+      this.game.stopAnimation();
       if (this.startStopButton) {
         this.startStopButton.innerText = 'Start';
       }
     } else {
-      this.game.startGame();
+      this.game.startAnimation();
       if (this.startStopButton) {
         this.startStopButton.innerText = 'Stop';
       }
@@ -110,13 +110,13 @@ export class GameView extends Renderer {
   }
 
   _stepAnimation = () => {
-    if (this.game.isRunning) {
-      this.game.stopGame();
+    if (this.game.isRunningAnimation) {
+      this.game.stopAnimation();
       if (this.startStopButton) {
         this.startStopButton.innerText = 'Start';
       }
     }
-    this.game.stepGame();
+    this.game.stepAnimation();
   }
 
   setupUI() {
