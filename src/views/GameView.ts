@@ -7,8 +7,9 @@
 import {Renderer} from "./Renderer.ts";
 import {Game, type GameOptions} from "../models/Game.ts";
 import {RemoveObjectEvent} from "../events/RemoveObjectEvent.ts";
-import {roundTo} from "../types/geometry.ts";
 import {Ship} from "../models/Ship.ts";
+import {FirstPanelView} from "./game-control-views/FirstPanelView.ts";
+import {LastPanelView} from "./game-control-views/LastPanelView.ts";
 
 export type ShipCtlKeyBinding = {
   shipName: string,
@@ -23,14 +24,14 @@ export class GameView extends Renderer {
   game: Game;
   options: GameOptions;
   _screenElement?: HTMLElement;
-  startStopButton?: HTMLElement;
-  stepButton?: HTMLElement;
-  roundScreenControl?: HTMLInputElement
-  ship1Controls?: HTMLElement;
-  ship2Controls?: HTMLElement;
+  firstPanelEl?: HTMLElement;
+  lastPanelEl?: HTMLElement;
 
-  controlsSetupMap = new Map<string, { enabled: boolean, updateObjectControls: () => void }>();
+  controlsSetupMap = new Map<string, boolean>();
   shipsCtlKeyMap: Map<string, ShipCtlKeyBinding>;
+
+  firstPanelView?: FirstPanelView;
+  lastPanelView?: LastPanelView;
 
   constructor(game: Game, el: HTMLElement, options: GameOptions, ctlKeyBindings: CtlKeyBindings) {
     super(el);
@@ -48,24 +49,45 @@ export class GameView extends Renderer {
   }
 
   initialize() {
+    this.setupTopPanel();
+    this.setupLastPanel();
     this.setupListeners();
-    this.setupUserControls();
+  }
+
+  setupTopPanel() {
+    if (typeof this.firstPanelEl === 'undefined') {
+      throw new Error("First Panel is not in the document.");
+    }
+    this.firstPanelView = new FirstPanelView(this.firstPanelEl, !!this.options.roundScreen);
+  }
+
+  setupLastPanel() {
+    if (typeof this.lastPanelEl === 'undefined') {
+      throw new Error("Last Panel is not in the document.");
+    }
+    // Assign the 2 control blocks in the last panel to the first 2 ships.
+    const ships = this.game.getObjectsByType('ship').slice(0,2);
+    if (ships.length < 1) {
+      return;
+    }
+    ships.forEach(ship => this.controlsSetupMap.set(ship.name, true))
+    this.lastPanelView = new LastPanelView(this.lastPanelEl, ships);
   }
 
   setupListeners() {
     this.game.scene.addEventListener('removeObject', this._removeObjectListener);
-    this.roundScreenControl?.addEventListener('change', this._updateRoundScreen);
-    this.startStopButton?.addEventListener('click', this._startStopAnimation);
-    this.stepButton?.addEventListener('click', this._stepAnimation);
+    this.firstPanelView?.addEventListener('change-round-screen', this._updateRoundScreen);
+    this.firstPanelView?.addEventListener('toggle-animation', this._startStopAnimation);
+    this.firstPanelView?.addEventListener('step-animation', this._stepAnimation);
     this.element.addEventListener('keydown', this._keyDownHandler);
     this.element.addEventListener('keyup', this._keyUpHandler);
   }
 
   removeListeners() {
     this.game.scene.removeEventListener('removeObject', this._removeObjectListener);
-    this.roundScreenControl?.removeEventListener('change', this._updateRoundScreen);
-    this.startStopButton?.removeEventListener('click', this._startStopAnimation);
-    this.stepButton?.removeEventListener('click', this._stepAnimation);
+    this.firstPanelView?.removeEventListener('change-round-screen', this._updateRoundScreen);
+    this.firstPanelView?.removeEventListener('toggle-animation', this._startStopAnimation);
+    this.firstPanelView?.removeEventListener('step-animation', this._stepAnimation);
     this.element.removeEventListener('keydown', this._keyDownHandler);
     this.element.removeEventListener('keyup', this._keyUpHandler);
   }
@@ -73,13 +95,9 @@ export class GameView extends Renderer {
   _removeObjectListener = (e: Event) => {
     if (e instanceof RemoveObjectEvent) {
       const o = e.object;
-      const controlsData = this.controlsSetupMap.get(o.name);
-      if (typeof controlsData !== 'undefined') {
-        const updateObjectControls = controlsData.updateObjectControls;
-        if (typeof updateObjectControls !== 'undefined') {
-          o.removeEventListener('updated', updateObjectControls);
-        }
-        controlsData.enabled = false;
+      const controlsEnabled = this.controlsSetupMap.get(o.name);
+      if (typeof controlsEnabled !== 'undefined') {
+        this.controlsSetupMap.set(o.name, false);
       }
       this.dispatchEvent(e.clone())
     }
@@ -88,9 +106,11 @@ export class GameView extends Renderer {
   _updateRoundScreen = () => {
     if (this._screenElement) {
       if (this.game.roundScreen) {
-        this._screenElement.classList.add('round-screen');
-      } else {
         this._screenElement.classList.remove('round-screen');
+        this.game.roundScreen = false;
+      } else {
+        this._screenElement.classList.add('round-screen');
+        this.game.roundScreen = true;
       }
     }
   }
@@ -98,23 +118,14 @@ export class GameView extends Renderer {
   _startStopAnimation = () => {
     if (this.game.isRunningAnimation) {
       this.game.stopAnimation();
-      if (this.startStopButton) {
-        this.startStopButton.innerText = 'Start';
-      }
     } else {
       this.game.startAnimation();
-      if (this.startStopButton) {
-        this.startStopButton.innerText = 'Stop';
-      }
     }
   }
 
   _stepAnimation = () => {
     if (this.game.isRunningAnimation) {
       this.game.stopAnimation();
-      if (this.startStopButton) {
-        this.startStopButton.innerText = 'Start';
-      }
     }
     this.game.stepAnimation();
   }
@@ -124,93 +135,13 @@ export class GameView extends Renderer {
     if (!this._screenElement) {
       throw new Error('Screen element not found!');
     }
-
-    this.startStopButton = this.element.querySelector<HTMLElement>('#start-stop-button') || undefined;
-    if (!this.startStopButton) {
-      throw new Error('Start/stop button is missing!');
+    if (this.game.options.roundScreen) {
+      this._screenElement.classList.add('round-screen');
+    } else {
+      this._screenElement.classList.remove('round-screen');
     }
-    this.stepButton = this.element.querySelector<HTMLElement>('#step-button') || undefined;
-    if (!this.stepButton) {
-      throw new Error('Step button is missing!');
-    }
-
-    this.roundScreenControl = this.element.querySelector<HTMLInputElement>('#round-screen') || undefined;
-    if (!this.roundScreenControl) {
-      throw new Error('Round screen control is missing!');
-    }
-
-    this.roundScreenControl.checked = !! this.options.roundScreen;
-
-    this.ship1Controls = document.querySelector<HTMLElement>('#ship-1-controls') || undefined;
-
-    this.ship2Controls = document.querySelector<HTMLElement>('#ship-2-controls') || undefined;
-  }
-
-  setupUserControls() {
-    this.controlsSetupMap = new Map<string, { enabled: boolean, updateObjectControls: () => void }>();
-    [this.ship1Controls, this.ship2Controls].forEach((controlBlock) => {
-      if (controlBlock) {
-        const controlData = this._setupControlsForUser(controlBlock);
-        if (typeof controlData !== 'undefined') {
-          const [shipName, updateObjectControls] = controlData;
-          this.controlsSetupMap.set(shipName, {enabled: true, updateObjectControls});
-        }
-      }
-    })
-  }
-
-  _setupControlsForUser(controlBlock: HTMLElement) {
-    const shipName = controlBlock.dataset.objectName;
-    if (typeof shipName === 'undefined') {
-      return;
-    }
-    const ship = this.game.getObjectByName(shipName);
-    if (!ship) {
-      return;
-    }
-    const positionXControl = controlBlock.querySelector<HTMLElement>('.position-x');
-    if (!positionXControl) {
-      throw new Error(`${shipName} position X control not available!`);
-    }
-    const positionYControl = controlBlock.querySelector<HTMLElement>('.position-y');
-    if (!positionYControl) {
-      throw new Error(`${shipName} position Y control not available!`);
-    }
-    const facingControl = controlBlock.querySelector<HTMLElement>('.ship-facing');
-    if (!facingControl) {
-      throw new Error(`${shipName} facing control not available!`);
-    }
-
-    const velocityMagnitudeControl = controlBlock.querySelector<HTMLElement>('.ship-velocity-magnitude');
-    if (!velocityMagnitudeControl) {
-      throw new Error(`${shipName} velocity magnitude control not available!`);
-    }
-
-    const velocityDirectionControl = controlBlock.querySelector<HTMLElement>('.ship-velocity-direction');
-    if (!velocityDirectionControl) {
-      throw new Error(`${shipName} velocity direction control not available!`);
-    }
-
-    const driveStatusEl = controlBlock.querySelector<HTMLElement>('.engine-state');
-    if (!driveStatusEl) {
-      throw new Error(`${shipName} drive status control not available!`);
-    }
-
-    // Update the display for the ship based on the ship object. Called when an updated event is received.
-    const updateObjectControls = () => {
-      positionXControl.innerText = roundTo(ship.position.x, 1).toString();
-      positionYControl.innerText = roundTo(ship.position.y, 1).toString();
-      facingControl.innerText = roundTo(ship.facing, 2).toString();
-      velocityMagnitudeControl.innerText = roundTo(ship.velocity.magnitude, 2).toString();
-      velocityDirectionControl.innerText = roundTo(ship.velocity.direction, 2).toString();
-      if (ship instanceof Ship) {
-        driveStatusEl.innerText = ship.engineStatus() ? 'on' : 'off';
-      }
-    }
-    updateObjectControls();
-
-    ship.addEventListener('updated', updateObjectControls)
-    return [shipName, updateObjectControls] as  [string, typeof updateObjectControls]
+    this.firstPanelEl = this.element.querySelector<HTMLElement>('#first-panel') || undefined;
+    this.lastPanelEl = this.element.querySelector<HTMLElement>('#last-panel') || undefined;
   }
 
   convertKeyToControl(keyCode: string) {
@@ -227,12 +158,8 @@ export class GameView extends Renderer {
       if (typeof ship === 'undefined') {
         return;
       }
-      const controlData = this.controlsSetupMap.get(binding.shipName);
-      if (typeof controlData !== 'undefined' && controlData.enabled) {
-        const ship = this.game.getObjectByName(binding.shipName) as Ship;
-        if (typeof ship === 'undefined') {
-          return;
-        }
+      const controlEnabled = !!this.controlsSetupMap.get(binding.shipName);
+      if (controlEnabled) {
         if (!!binding.noRepeat && e.repeat) {
           return;
         }

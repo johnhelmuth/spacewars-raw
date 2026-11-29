@@ -7,18 +7,18 @@ export type AttributeList = {
 export class Renderer extends EventTarget {
 
   element: HTMLElement | SVGElement;
-  _svg?: SVGElement;
+  _inner?: HTMLElement | SVGElement;
 
   constructor(element: HTMLElement | SVGElement) {
     super();
     this.element = element;
   }
 
-  get svg() {
-    if (typeof this._svg === 'undefined') {
+  get inner() {
+    if (typeof this._inner === 'undefined') {
       throw new Error('this._svg referenced but has net been rendered.')
     }
-    return this._svg;
+    return this._inner;
   }
 
   bbToViewBox(bb: BoundingBox): string {
@@ -40,21 +40,21 @@ export class Renderer extends EventTarget {
   }
 
   render() {
-    this._svg = this.buildDomElement(this.renderString()) as SVGElement;
-    this.element.appendChild(this._svg);
+    this._inner = this.buildDomElement(this.renderString()) as SVGElement;
+    this.element.appendChild(this._inner);
   }
 
   removeSelf() {
-    this.element.removeChild(this.svg);
-    this._svg = undefined;
+    this.element.removeChild(this.inner);
+    this._inner = undefined;
   }
 
   updateSelf(attrs: AttributeList, shapeToRender?: string) {
     Object.entries(attrs).forEach(([attrName, attrValue]) => {
-      this.svg.setAttribute(attrName, attrValue.toString());
+      this.inner.setAttribute(attrName, attrValue.toString());
     });
     if (typeof shapeToRender !== 'undefined') {
-      this.svg.innerHTML = shapeToRender;
+      this.inner.innerHTML = shapeToRender;
     }
   }
 

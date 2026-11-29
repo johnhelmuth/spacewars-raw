@@ -38,7 +38,7 @@ export class Game extends EventTarget {
     this.objectFactory = new SpaceObjectFactory(this.objectViewFactory);
     this.gameView = new GameView(this, this.element, this.options, this.keyBindings);
     this._scene = new Scene(this.options, this.objectFactory, this.gameView.screenElement);
-    this.objectViewFactory.setParentElement(this.scene.sceneView.svg);
+    this.objectViewFactory.setParentElement(this.scene.sceneView.inner);
     this.startGame();
   }
 
@@ -69,6 +69,12 @@ export class Game extends EventTarget {
     return false;
   }
 
+  set roundScreen(val: boolean) {
+    if (typeof this.options.roundScreen !== "undefined") {
+      this.options.roundScreen = val;
+    }
+  }
+
   get isRunningAnimation() {
     return this.scene.isRunningAnimation;
   }
@@ -90,5 +96,9 @@ export class Game extends EventTarget {
 
   getObjectByName(objName: string) {
     return this.scene.getObjectByName(objName);
+  }
+
+  getObjectsByType(objType: string) {
+    return this.scene.getObjectsByType(objType);
   }
 }

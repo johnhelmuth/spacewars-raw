@@ -94,6 +94,10 @@ export default class Scene extends EventTarget {
     return this.objects.find(o => o.id === objId);
   }
 
+  getObjectsByType(objType: string) {
+    return this.objects.filter(o => o.type === objType);
+  }
+
   * [Symbol.iterator]() {
     for (let o of this.objects) {
       yield o;
