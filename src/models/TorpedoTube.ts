@@ -34,6 +34,12 @@ export class TorpedoTube extends EventTarget {
     this._ship = ship;
   }
 
+  decomm() {
+    if (this._ship instanceof Ship) {
+      this._ship = undefined;
+    }
+  }
+
   fireTorpedo() {
     if (this.activeTorpedoCount >= MAX_TORPEDOES_ACTIVE) {
       return;

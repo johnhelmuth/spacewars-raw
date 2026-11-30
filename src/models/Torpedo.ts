@@ -21,10 +21,14 @@ export class Torpedo extends SpaceObject {
     this.source = source;
   }
 
-  removed() {
+  decomm() {
     if (this.source instanceof Ship) {
-      this.source.tube.torpedoDestroyed();
+      if (this.source.tubeInstalled) {
+        this.source.tube.torpedoDestroyed();
+      }
+      this.source = undefined;
     }
+    return super.decomm();
   }
 
   tick(timePeriod: number) {

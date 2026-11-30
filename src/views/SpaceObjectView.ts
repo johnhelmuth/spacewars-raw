@@ -38,6 +38,14 @@ export abstract class SpaceObjectView extends Renderer {
 
   changeShape = true;
 
+  /**
+   *
+   * @param object
+   * @param options
+   * @param parentElement - This is the SVG "screen" element that represents the game "board", and contains all the
+   *                        space objects in the game, each as a separate SVG.
+   * @protected
+   */
   protected constructor(object: SpaceObject, options: SpaceObjectViewOptions, parentElement: HTMLElement | SVGElement) {
     super(parentElement);
     this.object = object;
@@ -49,6 +57,10 @@ export abstract class SpaceObjectView extends Renderer {
   }
 
   abstract shape(): string;
+
+  decommView() {
+    super.removeSelf()
+  }
 
   get boundingBox(): BoundingBox {
     if (typeof this._boundingBox === "undefined") {

@@ -6,24 +6,35 @@ export class FirstPanelView extends Renderer {
   stepButton?: HTMLElement;
   roundScreenControl?: HTMLInputElement
 
-  constructor(el: HTMLElement, roundScreen: boolean) {
-    super(el);
+  /**
+   * @param panelEl - This is the DOM element into which the first panel controls are rendered. Referenced in the class
+   *                  as `this.parentElement`, defined in the parent class `Renderer`.
+   *
+   * @param roundScreen - The current setting that determines if the screen should be displayed in a circle or not.
+   */
+  constructor(panelEl: HTMLElement, roundScreen: boolean) {
+    super(panelEl);
     this.render();
-    this.startStopButton = this.element.querySelector<HTMLElement>('#start-stop-button') || undefined;
+    this.startStopButton = this.parentElement.querySelector<HTMLElement>('#start-stop-button') || undefined;
     if (!this.startStopButton) {
       throw new Error('Start/stop button is missing!');
     }
-    this.stepButton = this.element.querySelector<HTMLElement>('#step-button') || undefined;
+    this.stepButton = this.parentElement.querySelector<HTMLElement>('#step-button') || undefined;
     if (!this.stepButton) {
       throw new Error('Step button is missing!');
     }
-    this.roundScreenControl = this.element.querySelector<HTMLInputElement>('#round-screen') || undefined;
+    this.roundScreenControl = this.parentElement.querySelector<HTMLInputElement>('#round-screen') || undefined;
     if (!this.roundScreenControl) {
       throw new Error('Round screen control is missing!');
     }
     this.roundScreenControl.checked = roundScreen;
 
     this.setupListeners();
+  }
+
+  decommView() {
+    this.removeListeners();
+    super.decommView(); // TODO : consider calling this.removeSelf() or equivalent directly for this case.
   }
 
   setupListeners() {

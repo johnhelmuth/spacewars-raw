@@ -6,17 +6,26 @@ export type AttributeList = {
 
 export class Renderer extends EventTarget {
 
-  element: HTMLElement | SVGElement;
+  /* this.parentElement is the DOM element into which extending classes render their content. */
+  parentElement: HTMLElement | SVGElement;
+
+  /* this.inner (this._inner) is the actual content of managed by the Renderer subclass, defined by the `renderString()`
+     method.
+   */
   _inner?: HTMLElement | SVGElement;
 
-  constructor(element: HTMLElement | SVGElement) {
+  constructor(parentElement: HTMLElement | SVGElement) {
     super();
-    this.element = element;
+    this.parentElement = parentElement;
+  }
+
+  get hasInner() {
+    return !!this._inner;
   }
 
   get inner() {
     if (typeof this._inner === 'undefined') {
-      throw new Error('this._svg referenced but has net been rendered.')
+      throw new Error('this._inner referenced but has not been initialized.')
     }
     return this._inner;
   }
@@ -33,6 +42,13 @@ export class Renderer extends EventTarget {
     return '';
   }
 
+  /**
+   * Builds a DOM element based on a string.
+   *
+   * @param elementStr - a string representing the contents, as an HTML or SVG fragment.
+   *
+   * @returns HTMLElement | SVGElement, depending on the string, natch.
+   */
   buildDomElement(elementStr: string) {
     const dom = document.createElement<"div">('div');
     dom.innerHTML = elementStr.trim();
@@ -41,22 +57,41 @@ export class Renderer extends EventTarget {
 
   render() {
     this._inner = this.buildDomElement(this.renderString()) as SVGElement;
-    this.element.appendChild(this._inner);
-  }
-
-  removeSelf() {
-    this.element.removeChild(this.inner);
-    this._inner = undefined;
+    this.parentElement.appendChild(this._inner);
   }
 
   updateSelf(attrs: AttributeList, shapeToRender?: string) {
-    Object.entries(attrs).forEach(([attrName, attrValue]) => {
-      this.inner.setAttribute(attrName, attrValue.toString());
-    });
-    if (typeof shapeToRender !== 'undefined') {
-      this.inner.innerHTML = shapeToRender;
+    if (this.hasInner) {
+      Object.entries(attrs).forEach(([attrName, attrValue]) => {
+        this.inner.setAttribute(attrName, attrValue.toString());
+      });
+      if (typeof shapeToRender !== 'undefined') {
+        this.inner.innerHTML = shapeToRender;
+      }
     }
   }
+
+  /**
+   * Removes all child elements of this view's parent element.
+   */
+  decommView() {
+    while(this.parentElement.hasChildNodes()) {
+      const child = this.parentElement.firstChild;
+      if (child) {
+        this.parentElement.removeChild(child);
+      }
+    }
+    this._inner = undefined;
+  }
+
+  /**
+   * removeSelf() - Removes this particular child from the parent element.
+   */
+  removeSelf() {
+    this.parentElement.removeChild(this.inner);
+    this._inner = undefined;
+  }
+
 
   inscribedPolygonVertices(r: number, numberOfVertices: number) {
     const baseAngle = 360 / numberOfVertices;

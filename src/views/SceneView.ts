@@ -37,16 +37,37 @@ export class SceneView extends Renderer {
   lastTickTime: DOMHighResTimeStamp | undefined;
   _scaledBoundingBox: BoundingBox | undefined;
 
-  constructor(scene: Scene, element: HTMLElement) {
-    super(element);
+  /**
+   *
+   * @param scene
+   * @param screenEl - The element on the screen into which this class renders the game board as a single SVG, and
+   *                   which contains all the rendered objects (each as a separate SVG). Referenced in the class
+   *                   as `this.parentElement`, defined in the parent class `Renderer`.
+   */
+  constructor(scene: Scene, screenEl: HTMLElement) {
+    super(screenEl);
     this.scene = scene;
     this.engine = new PhysicsEngine(this.scene.boundingBox, this.scaledBoundingBox);
+    this.setupListeners();
+  }
+
+  decommView() {
+    this.removeListeners();
+    this.stop();
+    super.decommView();
+  }
+
+  setupListeners() {
     this.engine.addEventListener('collision', this.handleCollisionEvent);
+  }
+
+  removeListeners() {
+    this.engine.removeEventListener('collision', this.handleCollisionEvent);
   }
 
   get scaledBoundingBox() {
     if (typeof this._scaledBoundingBox === 'undefined') {
-      this._scaledBoundingBox = this.elementDimensions.scaledBoundingBox;
+      this._scaledBoundingBox = this.parentElementDimensions.scaledBoundingBox;
     }
     if (typeof this._scaledBoundingBox !== 'undefined') {
       return this._scaledBoundingBox;
@@ -54,10 +75,10 @@ export class SceneView extends Renderer {
     throw new Error("No scaled bounding box in SceneView.")
   }
 
-  get elementDimensions() {
-    if (typeof this.element !== 'undefined' && this.element instanceof HTMLElement) {
-      const width = this.element.offsetWidth;
-      const height = this.element.offsetHeight;
+  get parentElementDimensions() {
+    if (typeof this.parentElement !== 'undefined' && this.parentElement instanceof HTMLElement) {
+      const width = this.parentElement.offsetWidth;
+      const height = this.parentElement.offsetHeight;
 
       const { width: sceneWidth, height: sceneHeight }
           = this.scene.boundingBox;
@@ -190,7 +211,7 @@ export class SceneView extends Renderer {
       return '';
     }
 
-    const elDims = this.elementDimensions;
+    const elDims = this.parentElementDimensions;
     if (typeof elDims !== 'undefined') {
       const { scaledBoundingBox } = elDims;
 

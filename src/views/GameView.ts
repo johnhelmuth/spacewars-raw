@@ -3,6 +3,8 @@
  *
  * Contains all the rendering from the top level of the game, including user controls.
  *
+ * The "screen" portion of the game is rendered by the SceneView.
+ *
  */
 import {Renderer} from "./Renderer.ts";
 import {Game, type GameOptions} from "../models/Game.ts";
@@ -23,22 +25,31 @@ export class GameView extends Renderer {
 
   game: Game;
   options: GameOptions;
+
+  /* _screenElement is the DOM object into which the SVG game field will be rendered. */
   _screenElement?: HTMLElement;
+
+  /* firstPanelEl is the DOM object which contains the animation and view controls of the game, (at the top of the window.) */
   firstPanelEl?: HTMLElement;
+
+  /* lastPanelEl is the DOM object which contains the components showing the status of the 2 ships in the game. */
   lastPanelEl?: HTMLElement;
+
+  /* firstPanelView is the object that renders the first panel. */
+  firstPanelView?: FirstPanelView;
+
+  /* lastPanelView is the object that renders the last panel. */
+  lastPanelView?: LastPanelView;
 
   controlsSetupMap = new Map<string, boolean>();
   shipsCtlKeyMap: Map<string, ShipCtlKeyBinding>;
 
-  firstPanelView?: FirstPanelView;
-  lastPanelView?: LastPanelView;
-
-  constructor(game: Game, el: HTMLElement, options: GameOptions, ctlKeyBindings: CtlKeyBindings) {
-    super(el);
+  constructor(game: Game, gameElement: HTMLElement, options: GameOptions, ctlKeyBindings: CtlKeyBindings) {
+    super(gameElement); /* This makes the gameElement the container for the things controlled by this object. */
     this.game = game;
     this.options = options;
     this.shipsCtlKeyMap = new Map<string, ShipCtlKeyBinding>(ctlKeyBindings);
-    this.setupUI();
+    this.setupUI(); /* This divvies up the separate components of the game UI */
   }
 
   get screenElement() {
@@ -49,16 +60,29 @@ export class GameView extends Renderer {
   }
 
   initialize() {
-    this.setupTopPanel();
+    this.setupFirstPanel();
     this.setupLastPanel();
     this.setupListeners();
   }
 
-  setupTopPanel() {
+  decommView() {
+    this.removeListeners();
+    this.decommLastPanel()
+    this.decommFirstPanel();
+  }
+
+  setupFirstPanel() {
     if (typeof this.firstPanelEl === 'undefined') {
       throw new Error("First Panel is not in the document.");
     }
     this.firstPanelView = new FirstPanelView(this.firstPanelEl, !!this.options.roundScreen);
+  }
+
+  decommFirstPanel() {
+    if (typeof this.firstPanelView !== 'undefined') {
+      this.firstPanelView.decommView();
+      this.firstPanelView = undefined;
+    }
   }
 
   setupLastPanel() {
@@ -74,13 +98,20 @@ export class GameView extends Renderer {
     this.lastPanelView = new LastPanelView(this.lastPanelEl, ships);
   }
 
+  decommLastPanel() {
+    if (typeof this.lastPanelView !== 'undefined') {
+      this.lastPanelView.decommView();
+      this.lastPanelView = undefined;
+    }
+  }
+
   setupListeners() {
     this.game.scene.addEventListener('removeObject', this._removeObjectListener);
     this.firstPanelView?.addEventListener('change-round-screen', this._updateRoundScreen);
     this.firstPanelView?.addEventListener('toggle-animation', this._startStopAnimation);
     this.firstPanelView?.addEventListener('step-animation', this._stepAnimation);
-    this.element.addEventListener('keydown', this._keyDownHandler);
-    this.element.addEventListener('keyup', this._keyUpHandler);
+    this.parentElement.addEventListener('keydown', this._keyDownHandler);
+    this.parentElement.addEventListener('keyup', this._keyUpHandler);
   }
 
   removeListeners() {
@@ -88,8 +119,8 @@ export class GameView extends Renderer {
     this.firstPanelView?.removeEventListener('change-round-screen', this._updateRoundScreen);
     this.firstPanelView?.removeEventListener('toggle-animation', this._startStopAnimation);
     this.firstPanelView?.removeEventListener('step-animation', this._stepAnimation);
-    this.element.removeEventListener('keydown', this._keyDownHandler);
-    this.element.removeEventListener('keyup', this._keyUpHandler);
+    this.parentElement.removeEventListener('keydown', this._keyDownHandler);
+    this.parentElement.removeEventListener('keyup', this._keyUpHandler);
   }
 
   _removeObjectListener = (e: Event) => {
@@ -131,7 +162,7 @@ export class GameView extends Renderer {
   }
 
   setupUI() {
-    this._screenElement = this.element.querySelector<HTMLElement>('#screen') || undefined;
+    this._screenElement = this.parentElement.querySelector<HTMLElement>('#screen') || undefined;
     if (!this._screenElement) {
       throw new Error('Screen element not found!');
     }
@@ -140,8 +171,8 @@ export class GameView extends Renderer {
     } else {
       this._screenElement.classList.remove('round-screen');
     }
-    this.firstPanelEl = this.element.querySelector<HTMLElement>('#first-panel') || undefined;
-    this.lastPanelEl = this.element.querySelector<HTMLElement>('#last-panel') || undefined;
+    this.firstPanelEl = this.parentElement.querySelector<HTMLElement>('#first-panel') || undefined;
+    this.lastPanelEl = this.parentElement.querySelector<HTMLElement>('#last-panel') || undefined;
   }
 
   convertKeyToControl(keyCode: string) {

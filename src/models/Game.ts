@@ -1,7 +1,15 @@
+/**
+ * Game
+ *
+ * Contains the logic for orchestrating the different parts of the game.
+ *
+ */
+
 import Scene, {type SceneSpec} from "./Scene.ts";
 import {SpaceObjectViewFactory} from "../views/SpaceObjectViewFactory.ts";
 import {SpaceObjectFactory} from "./SpaceObjectFactory.ts";
 import {type CtlKeyBindings, GameView} from "../views/GameView.ts";
+import {RemoveObjectEvent} from "../events/RemoveObjectEvent.ts";
 
 export interface GameOptions {
   dimensions: { width: number; height: number };
@@ -14,7 +22,9 @@ export type GameViewType = "start-view" | "game-view";
 
 export class Game extends EventTarget {
 
-  element: HTMLElement;
+  /* gameElement is the top level container in the HTML document for the game. */
+  gameElement: HTMLElement;
+
   options: GameOptions;
   gameData: SceneSpec;
   keyBindings: CtlKeyBindings;
@@ -25,9 +35,9 @@ export class Game extends EventTarget {
 
   currentState = 'start-view' as GameViewType;
 
-  constructor(el: HTMLElement, gameData: SceneSpec, options: GameOptions, ctlKeyBindings: CtlKeyBindings) {
+  constructor(gameEl: HTMLElement, gameData: SceneSpec, options: GameOptions, ctlKeyBindings: CtlKeyBindings) {
     super();
-    this.element = el;
+    this.gameElement = gameEl;
     this.options = options;
     this.gameData = gameData;
     this.keyBindings = ctlKeyBindings;
@@ -36,14 +46,10 @@ export class Game extends EventTarget {
       {dimensions, showGrid}
     )
     this.objectFactory = new SpaceObjectFactory(this.objectViewFactory);
-    this.gameView = new GameView(this, this.element, this.options, this.keyBindings);
+    this.gameView = new GameView(this, this.gameElement, this.options, this.keyBindings);
     this._scene = new Scene(this.options, this.objectFactory, this.gameView.screenElement);
     this.objectViewFactory.setParentElement(this.scene.sceneView.inner);
     this.startGame();
-  }
-
-  initPreGame() {
-
   }
 
   startGame() {
@@ -52,7 +58,33 @@ export class Game extends EventTarget {
     }
     this.scene.createObjects(this.gameData);
     this.gameView.initialize();
+    this.setupListeners();
     this.currentState = 'game-view';
+  }
+
+  stopGame() {
+    console.log('Game stopped.');
+    this.removeListeners();
+    this.scene.decomm();
+    this.gameView.decommView();
+  }
+
+  setupListeners() {
+    this.scene.addEventListener('removeObject', this._handleRemovedObject);
+  }
+
+  removeListeners() {
+    this.scene.removeEventListener('removeObject', this._handleRemovedObject);
+  }
+
+  _handleRemovedObject = (event: Event) => {
+    if (event instanceof RemoveObjectEvent) {
+      if (event.object.type === 'ship') {
+        // Game over, dude.
+        // Tear down, restart.
+        this.stopGame();
+      }
+    }
   }
 
   get scene() {

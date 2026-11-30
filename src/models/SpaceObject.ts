@@ -136,7 +136,7 @@ export class SpaceObject extends EventTarget {
    *
    * Child classes should cascade this call to components that need to know.
    */
-  removed() {}
+  decomm() {}
 
   // @ts-ignore
   tick(timePeriod: number) {

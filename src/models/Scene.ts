@@ -62,7 +62,12 @@ export default class Scene extends EventTarget {
     this.sceneView = new SceneView(this, this.element);
     this.objectFactory = objectFactory;
     this.objectFactory.setScene(this);
-    this.render();
+    this.sceneView.render();
+  }
+
+  decomm() {
+    this.deleteObjects();
+    this.sceneView.decommView();
   }
 
   createObjects(objectSpecs: SceneSpec) {
@@ -77,11 +82,17 @@ export default class Scene extends EventTarget {
     this.objects.push(o);
   }
 
+  deleteObjects() {
+    for (let i = this.objects.length - 1; i >= 0; i--) {
+      this.removeObject(this.objects[i]);
+    }
+  }
+
   removeObject(o: SpaceObject) {
     const idx = this.objects.indexOf(o);
     if (idx >= 0) {
       this.removeObjectListeners(o);
-      o.removed();
+      o.decomm();
       this.objects.splice(idx, 1);
     }
   }
@@ -167,10 +178,6 @@ export default class Scene extends EventTarget {
       const {object, objectView} = e;
       this.dispatchEvent(e.clone({object, objectView}));
     }
-  }
-
-  render() {
-    this.sceneView.render();
   }
 
   get isRunningAnimation() {

@@ -5,7 +5,7 @@ import {roundTo} from "../../types/geometry.ts";
 
 export class ShipControlView extends Renderer {
 
-  ship: SpaceObject;
+  _ship?: SpaceObject;
   positionXControl?: HTMLElement;
   positionYControl?: HTMLElement;
   facingControl?: HTMLElement;
@@ -13,12 +13,38 @@ export class ShipControlView extends Renderer {
   velocityDirectionControl?: HTMLElement;
   driveStatusEl?: HTMLElement;
 
-  constructor(el: HTMLElement, ship: SpaceObject) {
-    super(el);
-    this.ship = ship;
+  /**
+   *
+   * @param parentEl - This is the DOM element into which the controls defined here are rendered. Referenced in the class
+   *                   as `this.parentElement`, defined in the parent class `Renderer`.
+   * @param ship - This is the space object (ship type) that these controls sync to.
+   */
+  constructor(parentEl: HTMLElement, ship: SpaceObject) {
+    super(parentEl);
+    this._ship = ship;
     this.render();
     this.setupControls();
     this.setupListeners();
+  }
+
+  decommView() {
+    this.removeListeners();
+    this.removeSelf();
+
+    this.positionXControl = undefined;
+    this.positionYControl = undefined;
+    this.facingControl = undefined;
+    this.velocityMagnitudeControl = undefined;
+    this.velocityDirectionControl = undefined;
+    this.driveStatusEl = undefined;
+    this._ship = undefined;
+  }
+
+  get ship() {
+    if (typeof this._ship === 'undefined') {
+      throw new Error('ship accessed before (or after) it is valid.')
+    }
+    return this._ship;
   }
 
   setupListeners() {
@@ -37,7 +63,7 @@ export class ShipControlView extends Renderer {
     if (!this.ship) {
       return;
     }
-    const controlBlock = this.element.querySelector<HTMLDivElement>(`#${shipName}-controls`)
+    const controlBlock = this.parentElement.querySelector<HTMLDivElement>(`#${shipName}-controls`)
     if (!controlBlock) {
       return;
     }

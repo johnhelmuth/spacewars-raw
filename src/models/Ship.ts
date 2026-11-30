@@ -43,7 +43,7 @@ export type ShipParamsType = SpaceObjectParamsType & {
 export class Ship extends SpaceObject {
 
   drive: Drive;
-  tube: TorpedoTube;
+  _tube?: TorpedoTube;
   /* rotateFactor - multiplier to rotate fast or slow. Maximum value is 1 */
   rotateFactor: number;
 
@@ -54,11 +54,28 @@ export class Ship extends SpaceObject {
     super({name, position, facing, velocity, mass});
     this.type = 'ship';
     this.drive = new Drive(driveParams);
-    this.tube = new TorpedoTube();
+    this._tube = new TorpedoTube();
     this.tube.setShip(this);
     this.rotateAnglePerSecond = 120; // Degrees per second
     this.rotateFactor = 1.0;
     this.rotateDirection = 'not';
+  }
+
+  decomm() {
+    this._tube?.decomm();
+    this._tube = undefined;
+    super.decomm();
+  }
+
+  get tubeInstalled() {
+    return !!this._tube;
+  }
+
+  get tube() {
+    if (typeof this._tube === 'undefined') {
+      throw new Error('Ship.tube referenced without it being defined.')
+    }
+    return this._tube;
   }
 
   switchDriveOn() {
@@ -95,7 +112,9 @@ export class Ship extends SpaceObject {
   }
 
   fireTorpedo() {
-    this.tube.fireTorpedo();
+    if (this.tubeInstalled) {
+      this.tube.fireTorpedo();
+    }
   }
 
   engineStatus(): boolean {
@@ -105,6 +124,8 @@ export class Ship extends SpaceObject {
   tick(timePeriod: number) {
     super.tick(timePeriod);
     this.rotateTick(timePeriod);
-    this.tube.tick(timePeriod);
+    if (this.tubeInstalled) {
+      this.tube.tick(timePeriod);
+    }
   }
 }
