@@ -1,4 +1,4 @@
-import {Renderer} from "../Renderer.ts";
+import {Renderer} from "../game-views/Renderer.ts";
 
 
 export class FirstPanelView extends Renderer {

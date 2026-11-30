@@ -5,10 +5,10 @@
  *
  */
 
-import Scene, {type SceneSpec} from "./Scene.ts";
-import {SpaceObjectViewFactory} from "../views/SpaceObjectViewFactory.ts";
-import {SpaceObjectFactory} from "./SpaceObjectFactory.ts";
-import {type CtlKeyBindings, GameView} from "../views/GameView.ts";
+import Scene, {type SceneSpec} from "../models/Scene.ts";
+import {SpaceObjectViewFactory} from "../views/game-views/SpaceObjectViewFactory.ts";
+import {SpaceObjectFactory} from "../models/SpaceObjectFactory.ts";
+import {type CtlKeyBindings, GameView} from "../views/game-views/GameView.ts";
 import {RemoveObjectEvent} from "../events/RemoveObjectEvent.ts";
 
 export interface GameOptions {
@@ -67,6 +67,7 @@ export class Game extends EventTarget {
     this.removeListeners();
     this.scene.decomm();
     this.gameView.decommView();
+    this.dispatchEvent(new Event('stopped'));
   }
 
   setupListeners() {

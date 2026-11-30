@@ -1,4 +1,4 @@
-import {Renderer} from "../Renderer.ts";
+import {Renderer} from "../game-views/Renderer.ts";
 import type {SpaceObject} from "../../models/SpaceObject.ts";
 import {Ship} from "../../models/Ship.ts";
 import {roundTo} from "../../types/geometry.ts";

@@ -1,9 +1,9 @@
-import PhysicsEngine from "../models/PhysicsEngine.ts";
-import type Scene from "../models/Scene.ts";
-import {TickEvent} from "../events/TickEvent.ts";
-import {BoundingBox} from "../types/geometry.ts";
+import PhysicsEngine from "../../models/PhysicsEngine.ts";
+import type Scene from "../../models/Scene.ts";
+import {TickEvent} from "../../events/TickEvent.ts";
+import {BoundingBox} from "../../types/geometry.ts";
 import {Renderer} from "./Renderer.ts";
-import {CollisionEvent} from "../events/CollisionEvent.ts";
+import {CollisionEvent} from "../../events/CollisionEvent.ts";
 
 /**
  * SceneView

@@ -1,4 +1,4 @@
-import {BoundingBox, Vector} from "../types/geometry.ts";
+import {BoundingBox, Vector} from "../../types/geometry.ts";
 
 export type AttributeList = {
   [k: string]: string|number
@@ -88,8 +88,10 @@ export class Renderer extends EventTarget {
    * removeSelf() - Removes this particular child from the parent element.
    */
   removeSelf() {
-    this.parentElement.removeChild(this.inner);
-    this._inner = undefined;
+    if (this.hasInner) {
+      this.parentElement.removeChild(this.inner);
+      this._inner = undefined;
+    }
   }
 
 

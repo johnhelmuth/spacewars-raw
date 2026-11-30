@@ -7,11 +7,11 @@
  *
  */
 import {Renderer} from "./Renderer.ts";
-import {Game, type GameOptions} from "../models/Game.ts";
-import {RemoveObjectEvent} from "../events/RemoveObjectEvent.ts";
-import {Ship} from "../models/Ship.ts";
-import {FirstPanelView} from "./game-control-views/FirstPanelView.ts";
-import {LastPanelView} from "./game-control-views/LastPanelView.ts";
+import {Game, type GameOptions} from "../../pages/Game.ts";
+import {RemoveObjectEvent} from "../../events/RemoveObjectEvent.ts";
+import {Ship} from "../../models/Ship.ts";
+import {FirstPanelView} from "../game-control-views/FirstPanelView.ts";
+import {LastPanelView} from "../game-control-views/LastPanelView.ts";
 
 export type ShipCtlKeyBinding = {
   shipName: string,

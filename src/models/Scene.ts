@@ -3,11 +3,11 @@ import {SpaceObject} from "./SpaceObject.ts";
 import {TorpedoEvent} from "../events/TorpedoEvent.ts";
 import {RemoveObjectEvent} from "../events/RemoveObjectEvent.ts";
 import {SelfDestructEvent} from "../events/SelfDestructEvent.ts";
-import {SceneView} from "../views/SceneView.ts";
-import {type SpaceObjectViewNameType} from "../views/SpaceObjectViewFactory.ts";
+import {SceneView} from "../views/game-views/SceneView.ts";
+import {type SpaceObjectViewNameType} from "../views/game-views/SpaceObjectViewFactory.ts";
 import {type AnySpaceObjectParamsType, SpaceObjectFactory, type SpaceObjectNameType} from "./SpaceObjectFactory.ts";
 import {Ship} from "./Ship.ts";
-import type {GameOptions} from "./Game.ts";
+import type {GameOptions} from "../pages/Game.ts";
 
 export type SceneControls = {
   element: HTMLElement,

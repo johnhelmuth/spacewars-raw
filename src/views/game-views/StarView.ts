@@ -1,5 +1,5 @@
 import {SpaceObjectView, type SpaceObjectViewOptions} from "./SpaceObjectView.ts";
-import {SpaceObject} from "../models/SpaceObject.ts";
+import {SpaceObject} from "../../models/SpaceObject.ts";
 
 const RADIUS = 32;
 export class StarView extends SpaceObjectView {

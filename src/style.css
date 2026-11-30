@@ -77,6 +77,11 @@ p {
   grid-template-rows: min-content auto min-content;
   justify-content: stretch;
   padding: 1rem;
+
+  &.attract-mode {
+    grid-template-columns: 1fr;
+    justify-content: stretch;
+  }
 }
 
 #first-panel {

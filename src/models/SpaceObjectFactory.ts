@@ -2,7 +2,7 @@ import {Star, type StarParamsType} from "./Star.ts";
 import {Torpedo, type TorpedoParamsType} from "./Torpedo.ts";
 import {Ship, type ShipParamsType} from "./Ship.ts";
 import Scene, {type ObjectSpec} from "./Scene.ts";
-import {SpaceObjectViewFactory} from "../views/SpaceObjectViewFactory.ts";
+import {SpaceObjectViewFactory} from "../views/game-views/SpaceObjectViewFactory.ts";
 import type {SpaceObject} from "./SpaceObject.ts";
 
 export type AnySpaceObjectParamsType = ShipParamsType | StarParamsType | TorpedoParamsType;

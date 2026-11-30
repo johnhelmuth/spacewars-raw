@@ -1,5 +1,5 @@
 import {SpaceObject} from "../models/SpaceObject.ts";
-import {SpaceObjectView} from "../views/SpaceObjectView.ts";
+import {SpaceObjectView} from "../views/game-views/SpaceObjectView.ts";
 
 type SelfDestructEventProps = {
   object?: SpaceObject,

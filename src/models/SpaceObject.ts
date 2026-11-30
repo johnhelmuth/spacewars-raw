@@ -1,7 +1,7 @@
 
 import {type Angle, type Point, Velocity} from '../types/geometry.ts';
 import {ObjectUpdatedEvent} from "../events/ObjectUpdatedEvent.ts";
-import type {SpaceObjectView} from "../views/SpaceObjectView.ts";
+import type {SpaceObjectView} from "../views/game-views/SpaceObjectView.ts";
 import {SelfDestructEvent} from "../events/SelfDestructEvent.ts";
 import {RemoveObjectEvent} from "../events/RemoveObjectEvent.ts";
 

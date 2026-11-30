@@ -1,4 +1,4 @@
-import {SpaceObject} from "../models/SpaceObject.ts";
+import {SpaceObject} from "../../models/SpaceObject.ts";
 import {
   BoundingBox,
   type Point,
@@ -6,7 +6,7 @@ import {
   rotateVertices,
   translateVector,
   Vector
-} from "../types/geometry.ts";
+} from "../../types/geometry.ts";
 import {Renderer} from "./Renderer.ts";
 
 export interface SpaceObjectViewOptions {
