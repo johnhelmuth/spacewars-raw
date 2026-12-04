@@ -1,5 +1,5 @@
 import './style.css'
-import {Game} from "./pages/Game.ts";
+import {Game, type GameResult} from "./pages/Game.ts";
 import {Attract} from "./pages/Attract.ts";
 import type {CtlKeyBindings} from "./views/game-views/GameView.ts";
 import type {SceneSpec} from "./models/Scene.ts";
@@ -25,12 +25,11 @@ let attract: Attract | undefined;
 
 renderPage();
 
-function renderPage() {
+function renderPage(gameResult?: GameResult) {
   if (typeof appEl === 'undefined') {
     throw new Error('No app element found on page.')
   }
   const currentPage = pageOrder[currentPageIdx];
-  console.log('renderPage()', currentPage);
   if (currentPage) {
     switch (currentPage) {
       case PAGE_GAME:
@@ -38,7 +37,7 @@ function renderPage() {
         game.addEventListener('stopped', gameStopped);
         break;
       case PAGE_ATTRACT:
-        attract = new Attract(appEl);
+        attract = new Attract(appEl, gameResult);
         attract.addEventListener('stopped', attractStopped)
         break;
     }
@@ -47,27 +46,24 @@ function renderPage() {
 
 function gameStopped() {
   if (typeof game !== 'undefined') {
-    console.log('Game stopped.');
     game.removeEventListener('stopped', gameStopped)
+    const result = game.result
     game = undefined;
-    nextPage();
+    nextPage(result);
   }
 }
 
 function attractStopped() {
   if (typeof attract !== 'undefined') {
-    console.log('attract stopped.');
     attract.removeEventListener('stopped', attractStopped);
     attract = undefined;
     nextPage();
   }
 }
 
-function nextPage() {
+function nextPage(gameResult?: GameResult) {
   currentPageIdx = (currentPageIdx+1)%pageOrder.length;
-  const currentPage = pageOrder[currentPageIdx];
-  console.log('next page', currentPage);
-  renderPage();
+  renderPage(gameResult);
 }
 
 // @ts-ignore

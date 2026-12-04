@@ -2,7 +2,6 @@
 import {type Angle, type Point, Velocity} from '../types/geometry.ts';
 import {ObjectUpdatedEvent} from "../events/ObjectUpdatedEvent.ts";
 import type {SpaceObjectView} from "../views/game-views/SpaceObjectView.ts";
-import {SelfDestructEvent} from "../events/SelfDestructEvent.ts";
 import {RemoveObjectEvent} from "../events/RemoveObjectEvent.ts";
 
 const DEFAULT_ROTATE_ANGLE = 1; // Rotate 5 degrees by default.
@@ -30,6 +29,7 @@ export class SpaceObject extends EventTarget {
   rotateAnglePerSecond: number;
   destroyed = false;
   mass?: number;
+  destroyedBy?: SpaceObject;
 
   constructor(params: SpaceObjectParamsType) {
     const { name, position, facing, velocity: { magnitude, direction }, mass = 1 } = params;
@@ -115,19 +115,9 @@ export class SpaceObject extends EventTarget {
     this.dispatchEvent(new ObjectUpdatedEvent());
   }
 
-  /**
-   * This view's object is triggering self-destruct. Start the animation for destruction, and dispatch the self-destruct event.
-   *
-   * @param e {SelfDestructEvent}
-   */
-  handleSelfDestruct = (e: Event): void => {
-    if (e instanceof SelfDestructEvent) {
-      this.destroy();
-    }
-  }
-
-  destroy() {
+  destroy(destroyedBy: SpaceObject) {
     this.destroyed = true;
+    this.destroyedBy = destroyedBy;
     this.view.startDestroyAnimation();
   }
 
@@ -156,6 +146,13 @@ export class SpaceObject extends EventTarget {
 
   updateRender() {
     return this.view.updateRender();
+  }
+
+  get prettyName() {
+    return this.name
+      .split('-')
+      .map(word => word.charAt(0).toUpperCase() + word.slice(1))
+      .join(' ');
   }
 
 }

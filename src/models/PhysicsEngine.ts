@@ -1,6 +1,7 @@
 import type Scene from "./Scene.ts";
 import {
-  accelPerGravity, angleBetween,
+  accelPerGravity,
+  angleBetween,
   BoundingBox,
   type Point,
   pointsToBoundingBox,
@@ -10,6 +11,7 @@ import {
 } from "../types/geometry.ts";
 import {CollisionEvent, type CollisionTargetType, type WallType} from "../events/CollisionEvent.ts";
 import {SpaceObject} from "./SpaceObject.ts";
+import {Torpedo} from "./Torpedo.ts";
 
 export default class PhysicsEngine extends EventTarget {
 
@@ -53,19 +55,25 @@ export default class PhysicsEngine extends EventTarget {
       const nextTickPosition = translateVector(o.position, this.applyTimePeriod(o.velocity, timePeriod))
       const intersectsWall = this.wallIntersection(o.globalCornersRotated(), nextTickPosition);
       if (intersectsWall) {
-        this.handleCollision(o, intersectsWall);
+        this.moveToOppositeEdge(o, intersectsWall);
+        this.dispatchEvent(new CollisionEvent(o, intersectsWall))
       }
       const collidesWith = scene.collidesWith(o);
       if (collidesWith) {
-        this.handleCollision(o, collidesWith);
+
+        if (collidesWith instanceof Torpedo) {
+
+        }
+        o.destroy(collidesWith);
+        collidesWith.destroy(o);
+        this.dispatchEvent(new CollisionEvent(o, collidesWith))
       }
     }
     this.ticks++;
   }
 
   applyTimePeriod(v: Velocity, timePeriod: DOMHighResTimeStamp) {
-    const vector = new Velocity(v.magnitude * timePeriod, v.direction);
-    return vector;
+    return new Velocity(v.magnitude * timePeriod, v.direction);
   }
 
   accelGravityVectors(o1: SpaceObject, objects: SpaceObject[]) {
@@ -123,19 +131,19 @@ export default class PhysicsEngine extends EventTarget {
     switch (collidedWith) {
       case 'north':
         coordName = 'y';
-        adjustValue = this.boundingBox.bottom;
+        adjustValue = this.scaledBoundingBox.bottom;
         break;
       case 'south':
         coordName = 'y';
-        adjustValue = this.boundingBox.top;
+        adjustValue = this.scaledBoundingBox.top;
         break;
       case 'west':
         coordName = 'x';
-        adjustValue = this.boundingBox.right;
+        adjustValue = this.scaledBoundingBox.right;
         break;
       case 'east':
         coordName = 'x';
-        adjustValue = this.boundingBox.left;
+        adjustValue = this.scaledBoundingBox.left;
         break;
       default:
         adjustValue = obj.position.x;
@@ -143,26 +151,6 @@ export default class PhysicsEngine extends EventTarget {
     const newPosition = { ...obj.position} as Point;
     newPosition[coordName] = adjustValue;
     obj.position = newPosition;
-  }
-
-  /**
-   * Handles collision between one of the objects in the scene with another object in a scene,
-   * or the wall of the screen.
-   *
-   * Dispatches a 'collision' event to other parts of the system.
-   *
-   * @param o {SpaceObject}
-   * @param collidedWith {CollisionTargetType}
-   */
-  handleCollision(o: SpaceObject, collidedWith: CollisionTargetType) {
-    const collEvent = new CollisionEvent(o, collidedWith);
-    if (collEvent.collisionType === 'wall') {
-      this.moveToOppositeEdge(o, collidedWith);
-    } else if (collEvent.isSpaceObjectType(collidedWith)) {
-      o.destroy();
-      collidedWith.destroy();
-    }
-    this.dispatchEvent(collEvent);
   }
 
 }

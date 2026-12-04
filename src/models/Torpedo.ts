@@ -12,6 +12,7 @@ export class Torpedo extends SpaceObject {
 
   timer: number;
   source: SpaceObject | undefined;
+  sourceName: string | undefined;
 
   constructor(params: TorpedoParamsType, source?: SpaceObject) {
     const { name, position, facing, velocity, mass } = params;
@@ -19,6 +20,17 @@ export class Torpedo extends SpaceObject {
     this.type = 'torpedo';
     this.timer = SELF_DESTRUCT_TIME;
     this.source = source;
+    if (source) {
+      // Save this for messages after Torpedo is decommed.
+      this.sourceName = source.prettyName;
+    }
+  }
+
+  get prettyName() {
+    if (this.source) {
+      return `${this.source?.prettyName}'s torpedo`;
+    }
+    return super.prettyName;
   }
 
   decomm() {
@@ -37,7 +49,7 @@ export class Torpedo extends SpaceObject {
       this.timer -= timePeriod;
       if (this.timer <= 0) {
         this.dispatchEvent(new SelfDestructEvent({ object: this }));
-        this.destroy();
+        this.destroy(this);
       }
     }
   }

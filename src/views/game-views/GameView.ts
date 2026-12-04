@@ -14,8 +14,16 @@ import {FirstPanelView} from "../game-control-views/FirstPanelView.ts";
 import {LastPanelView} from "../game-control-views/LastPanelView.ts";
 
 export type ShipCtlKeyBinding = {
-  shipName: string,
-  action: 'rotate-left' | 'rotate-right' | 'rotate-slow' | 'drive' | 'torpedo',
+  objectName: string | 'display',
+  action:
+    'rotate-left' |
+    'rotate-right' |
+    'rotate-slow' |
+    'drive' |
+    'torpedo' |
+    'toggle-animation' |
+    'step-animation' |
+    'toggle-round-screen',
   noRepeat?: boolean
 };
 
@@ -110,8 +118,8 @@ export class GameView extends Renderer {
     this.firstPanelView?.addEventListener('change-round-screen', this._updateRoundScreen);
     this.firstPanelView?.addEventListener('toggle-animation', this._startStopAnimation);
     this.firstPanelView?.addEventListener('step-animation', this._stepAnimation);
-    this.parentElement.addEventListener('keydown', this._keyDownHandler);
-    this.parentElement.addEventListener('keyup', this._keyUpHandler);
+    document.addEventListener('keydown', this._keyDownHandler);
+    document.addEventListener('keyup', this._keyUpHandler);
   }
 
   removeListeners() {
@@ -119,8 +127,8 @@ export class GameView extends Renderer {
     this.firstPanelView?.removeEventListener('change-round-screen', this._updateRoundScreen);
     this.firstPanelView?.removeEventListener('toggle-animation', this._startStopAnimation);
     this.firstPanelView?.removeEventListener('step-animation', this._stepAnimation);
-    this.parentElement.removeEventListener('keydown', this._keyDownHandler);
-    this.parentElement.removeEventListener('keyup', this._keyUpHandler);
+    document.removeEventListener('keydown', this._keyDownHandler);
+    document.removeEventListener('keyup', this._keyUpHandler);
   }
 
   _removeObjectListener = (e: Event) => {
@@ -185,11 +193,11 @@ export class GameView extends Renderer {
       if (typeof binding === 'undefined') {
         return;
       }
-      const ship = this.game.getObjectByName(binding.shipName) as Ship;
-      if (typeof ship === 'undefined') {
+      const ship = this.game.getObjectByName(binding.objectName) as Ship;
+      if (binding.objectName !== 'display' && typeof ship === 'undefined') {
         return;
       }
-      const controlEnabled = !!this.controlsSetupMap.get(binding.shipName);
+      const controlEnabled = binding.objectName === 'display' || !!this.controlsSetupMap.get(binding.objectName);
       if (controlEnabled) {
         if (!!binding.noRepeat && e.repeat) {
           return;
@@ -210,6 +218,15 @@ export class GameView extends Renderer {
           case "torpedo":
             ship.fireTorpedo();
             break;
+          case 'toggle-animation':
+            this._startStopAnimation()
+            break;
+          case 'step-animation':
+            this._stepAnimation();
+            break;
+          case 'toggle-round-screen':
+            this._updateRoundScreen();
+            break;
         }
       }
     }
@@ -221,7 +238,7 @@ export class GameView extends Renderer {
       if (typeof binding === 'undefined') {
         return;
       }
-      const ship = this.game.getObjectByName(binding.shipName) as Ship;
+      const ship = this.game.getObjectByName(binding.objectName) as Ship;
       if (typeof ship === 'undefined') {
         return;
       }
@@ -235,7 +252,7 @@ export class GameView extends Renderer {
           break;
         case "drive":
           ship.switchDriveOff();
-          break;
+          break;``
       }
     }
   }

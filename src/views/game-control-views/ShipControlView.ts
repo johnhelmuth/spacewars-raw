@@ -6,6 +6,8 @@ import {roundTo} from "../../types/geometry.ts";
 export class ShipControlView extends Renderer {
 
   _ship?: SpaceObject;
+  controlBlock?: HTMLElement;
+  accordionButtonEl?: HTMLElement;
   positionXControl?: HTMLElement;
   positionYControl?: HTMLElement;
   facingControl?: HTMLElement;
@@ -31,6 +33,7 @@ export class ShipControlView extends Renderer {
     this.removeListeners();
     this.removeSelf();
 
+    this.accordionButtonEl = undefined;
     this.positionXControl = undefined;
     this.positionYControl = undefined;
     this.facingControl = undefined;
@@ -49,10 +52,12 @@ export class ShipControlView extends Renderer {
 
   setupListeners() {
     this.ship.addEventListener('updated', this._updateObjectControls)
+    this.accordionButtonEl?.addEventListener('click', this._handleAccordion)
   }
 
   removeListeners() {
     this.ship.removeEventListener('updated', this._updateObjectControls)
+    this.accordionButtonEl?.removeEventListener('click', this._handleAccordion)
   }
 
   setupControls() {
@@ -63,34 +68,36 @@ export class ShipControlView extends Renderer {
     if (!this.ship) {
       return;
     }
-    const controlBlock = this.parentElement.querySelector<HTMLDivElement>(`#${shipName}-controls`)
-    if (!controlBlock) {
+    this.controlBlock = this.parentElement.querySelector<HTMLDivElement>(`#${shipName}-controls`) || undefined;
+    if (!this.controlBlock) {
       return;
     }
-    this.positionXControl = controlBlock.querySelector<HTMLElement>('.position-x') || undefined;
+    this.accordionButtonEl = this.controlBlock.querySelector<HTMLDivElement>(`.accordion-button`) || undefined;
+
+    this.positionXControl = this.controlBlock.querySelector<HTMLElement>('.position-x') || undefined;
     if (!this.positionXControl) {
       throw new Error(`${shipName} position X control not available!`);
     }
-    this.positionYControl = controlBlock.querySelector<HTMLElement>('.position-y') || undefined;
+    this.positionYControl = this.controlBlock.querySelector<HTMLElement>('.position-y') || undefined;
     if (!this.positionYControl) {
       throw new Error(`${shipName} position Y control not available!`);
     }
-    this.facingControl = controlBlock.querySelector<HTMLElement>('.ship-facing') || undefined;
+
+    this.facingControl = this.controlBlock.querySelector<HTMLElement>('.ship-facing') || undefined;
     if (!this.facingControl) {
       throw new Error(`${shipName} facing control not available!`);
     }
 
-    this.velocityMagnitudeControl = controlBlock.querySelector<HTMLElement>('.ship-velocity-magnitude') || undefined;
+    this.velocityMagnitudeControl = this.controlBlock.querySelector<HTMLElement>('.ship-velocity-magnitude') || undefined;
     if (!this.velocityMagnitudeControl) {
       throw new Error(`${shipName} velocity magnitude control not available!`);
     }
-
-    this.velocityDirectionControl = controlBlock.querySelector<HTMLElement>('.ship-velocity-direction') || undefined;
+    this.velocityDirectionControl = this.controlBlock.querySelector<HTMLElement>('.ship-velocity-direction') || undefined;
     if (!this.velocityDirectionControl) {
       throw new Error(`${shipName} velocity direction control not available!`);
     }
 
-    this.driveStatusEl = controlBlock.querySelector<HTMLElement>('.engine-state') || undefined;
+    this.driveStatusEl = this.controlBlock.querySelector<HTMLElement>('.engine-state') || undefined;
     if (!this.driveStatusEl) {
       throw new Error(`${shipName} drive status control not available!`);
     }
@@ -119,37 +126,43 @@ export class ShipControlView extends Renderer {
     }
   }
 
-  prettifyName(n: string) {
-    return n
-      .split('-')
-      .map(word => word.charAt(0).toUpperCase() + word.slice(1))
-      .join(' ');
+  _handleAccordion = () => {
+    if (this.controlBlock) {
+      this.controlBlock.classList.toggle('open');
+    }
   }
 
   renderString() {
     const shipName = this.ship.name;
     return `
       <div id="${shipName}-controls" data-object-name="${shipName}" class="controls">
-        <h2>${this.prettifyName(shipName)}</h2>
-        <ul id="${shipName}-controls-fieldset">
-          <li class="property-display vector">
-            <div class="label">Position:</div>
-            <div id="${shipName}-position-x" class="value value1 position-x" ></div>
-            <div id="${shipName}-position-y" class="value value2 position-y" ></div>
-          </li>
-          <li class="property-display">
-            <div class="label">Engine:</div>
-            <div class="value engine-state">off</div></li>
-          <li class="property-display">
-            <div class="label">Facing:</div>
-            <div id="${shipName}-facing" class="value ship-facing"></div>
-          </li>
-          <li class="property-display vector">
-            <div class="label">Velocity:</div>
-            <div id="${shipName}-velocity-magnitude" class="value value1 ship-velocity-magnitude"></div>
-            <div id="${shipName}-velocity-direction" class="value value2 ship-velocity-direction"></div>
-          </li>
-        </ul>
+        <div class="controls-container">
+          <h2>${this.ship.prettyName}</h2>
+          <ul id="${shipName}-controls-fieldset">
+            <li class="property-display vector">
+              <div class="label">Position:</div>
+              <div id="${shipName}-position-x" class="value value1 position-x" ></div>
+              <div id="${shipName}-position-y" class="value value2 position-y" ></div>
+            </li>
+            <li class="property-display">
+              <div class="label">Engine:</div>
+              <div class="value engine-state">off</div></li>
+            <li class="property-display">
+              <div class="label">Facing:</div>
+              <div id="${shipName}-facing" class="value ship-facing"></div>
+            </li>
+            <li class="property-display vector">
+              <div class="label">Velocity:</div>
+              <div id="${shipName}-velocity-magnitude" class="value value1 ship-velocity-magnitude"></div>
+              <div id="${shipName}-velocity-direction" class="value value2 ship-velocity-direction"></div>
+            </li>
+          </ul>
+        </div>
+        <svg class="accordion-button" xmlns="http://www.w3.org/2000/svg" 
+             viewBox="-16 -16 32 32"
+             fill="none">
+          <path fill="white"/>
+        </svg>
       </div>
     `;
   }

@@ -35,7 +35,6 @@ export class AttractMessageView extends Renderer {
   }
 
   sendStartGame = () => {
-    console.log('AttractMessageView() start game button clicked.')
     this.dispatchEvent(new Event('stopped'))
   }
 

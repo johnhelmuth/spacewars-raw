@@ -10,6 +10,8 @@ import {SpaceObjectViewFactory} from "../views/game-views/SpaceObjectViewFactory
 import {SpaceObjectFactory} from "../models/SpaceObjectFactory.ts";
 import {type CtlKeyBindings, GameView} from "../views/game-views/GameView.ts";
 import {RemoveObjectEvent} from "../events/RemoveObjectEvent.ts";
+import {Ship} from "../models/Ship.ts";
+import type {SpaceObject} from "../models/SpaceObject.ts";
 
 export interface GameOptions {
   dimensions: { width: number; height: number };
@@ -18,7 +20,10 @@ export interface GameOptions {
   roundScreen?: boolean;
 }
 
-export type GameViewType = "start-view" | "game-view";
+export interface GameResult  {
+  winner?: SpaceObject,
+  loser?: SpaceObject;
+}
 
 export class Game extends EventTarget {
 
@@ -32,8 +37,7 @@ export class Game extends EventTarget {
   objectViewFactory: SpaceObjectViewFactory;
   _scene?: Scene;
   gameView: GameView;
-
-  currentState = 'start-view' as GameViewType;
+  result?: GameResult;
 
   constructor(gameEl: HTMLElement, gameData: SceneSpec, options: GameOptions, ctlKeyBindings: CtlKeyBindings) {
     super();
@@ -53,21 +57,29 @@ export class Game extends EventTarget {
   }
 
   startGame() {
-    if (this.currentState !== 'start-view') {
-      throw new Error('Game is already running.');
-    }
     this.scene.createObjects(this.gameData);
     this.gameView.initialize();
     this.setupListeners();
-    this.currentState = 'game-view';
+    this.startAnimation();
   }
 
-  stopGame() {
-    console.log('Game stopped.');
+  stopGame(objectDestroyed: SpaceObject) {
+    this.result = {
+      winner: this.getWinner(),
+      loser: objectDestroyed
+    };
     this.removeListeners();
     this.scene.decomm();
     this.gameView.decommView();
     this.dispatchEvent(new Event('stopped'));
+  }
+
+  getWinner() {
+    for (const o of this.scene) {
+      if (o instanceof Ship) {
+        return o;
+      }
+    }
   }
 
   setupListeners() {
@@ -83,7 +95,7 @@ export class Game extends EventTarget {
       if (event.object.type === 'ship') {
         // Game over, dude.
         // Tear down, restart.
-        this.stopGame();
+        this.stopGame(event.object);
       }
     }
   }

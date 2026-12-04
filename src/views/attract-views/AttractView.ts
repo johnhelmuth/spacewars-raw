@@ -1,5 +1,7 @@
 import {Renderer} from "../game-views/Renderer.ts";
 import {AttractMessageView} from "./AttractMessageView.ts";
+import type {GameResult} from "../../pages/Game.ts";
+import {Torpedo} from "../../models/Torpedo.ts";
 
 
 export class AttractView extends Renderer {
@@ -11,7 +13,7 @@ export class AttractView extends Renderer {
 
   messageView?: AttractMessageView;
 
-  constructor(appEl: HTMLElement) {
+  constructor(appEl: HTMLElement, gameResult?: GameResult) {
     super(appEl);
     this.contentEl = this.parentElement.querySelector<HTMLElement>('#content') || undefined;
     this.firstPanelEl = this.parentElement.querySelector<HTMLElement>('#first-panel') || undefined;
@@ -25,7 +27,46 @@ export class AttractView extends Renderer {
     }
 
     this.messageView = new AttractMessageView(this.firstPanelEl);
+    if (gameResult && this.screenEl) {
+      this.screenEl.innerHTML = this.getGameResultDescription(gameResult);
+    }
     this.setupListeners();
+  }
+
+  getGameResultDescription(gameResult: GameResult) {
+    let message = 'Unknown winner';
+    let detailedMessage = '';
+    const { winner, loser } = gameResult;
+    if (winner) {
+      message = `${winner.prettyName} won!`;
+      if (loser) {
+        if (winner.destroyedBy === loser) {
+          message = `No winner, both ships destroyed.`;
+        } else {
+          detailedMessage = `${loser.prettyName} destroyed`;
+          if (loser.destroyedBy) {
+            const destroyedBy = loser.destroyedBy
+            let destroyedByDescription = '';
+            if (destroyedBy instanceof Torpedo) {
+              let torpedoSource = destroyedBy?.sourceName;
+              if (destroyedBy?.sourceName === loser.prettyName) {
+                torpedoSource = 'itself!';
+              }
+              destroyedByDescription = ` a torpedo fired by ${torpedoSource || 'a ship.'}`;
+            } else {
+              destroyedByDescription = destroyedBy.prettyName;
+            }
+            detailedMessage += ` by ${destroyedByDescription}`
+          }
+        }
+      }
+    }
+    return `
+      <div class="game-results">
+        <p>${message}</p>
+        <p>${detailedMessage}</p>
+      </div>
+    `;
   }
 
   setupListeners() {

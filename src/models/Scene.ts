@@ -38,7 +38,6 @@ export default class Scene extends EventTarget {
   objectScaleHeight: number;
 
   sceneView: SceneView;
-  element: HTMLElement;
 
   objectFactory: SpaceObjectFactory;
 
@@ -58,8 +57,7 @@ export default class Scene extends EventTarget {
 
     this.objectScaleWidth = (this.options.dimensions.width / 1000);
     this.objectScaleHeight = (this.options.dimensions.width / 1000);
-    this.element = el;
-    this.sceneView = new SceneView(this, this.element);
+    this.sceneView = new SceneView(this, el);
     this.objectFactory = objectFactory;
     this.objectFactory.setScene(this);
     this.sceneView.render();

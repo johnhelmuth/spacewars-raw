@@ -46,6 +46,7 @@ export class SceneView extends Renderer {
    */
   constructor(scene: Scene, screenEl: HTMLElement) {
     super(screenEl);
+    screenEl.innerHTML = '';
     this.scene = scene;
     this.engine = new PhysicsEngine(this.scene.boundingBox, this.scaledBoundingBox);
     this.setupListeners();

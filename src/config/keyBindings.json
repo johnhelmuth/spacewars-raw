@@ -2,28 +2,28 @@
   [
     "KeyA",
     {
-      "shipName": "ship-1",
+      "objectName": "ship-1",
       "action": "rotate-left"
     }
   ],
   [
     "KeyD",
     {
-      "shipName": "ship-1",
+      "objectName": "ship-1",
       "action": "rotate-right"
     }
   ],
   [
     "KeyS",
     {
-      "shipName": "ship-1",
+      "objectName": "ship-1",
       "action": "drive"
     }
   ],
   [
     "KeyW",
     {
-      "shipName": "ship-1",
+      "objectName": "ship-1",
       "action": "torpedo",
       "noRepeat": true
     }
@@ -31,35 +31,35 @@
   [
     "ShiftLeft",
     {
-      "shipName": "ship-1",
+      "objectName": "ship-1",
       "action": "rotate-slow"
     }
   ],
   [
     "ArrowLeft",
     {
-      "shipName": "ship-2",
+      "objectName": "ship-2",
       "action": "rotate-left"
     }
   ],
   [
     "ArrowRight",
     {
-      "shipName": "ship-2",
+      "objectName": "ship-2",
       "action": "rotate-right"
     }
   ],
   [
     "ArrowDown",
     {
-      "shipName": "ship-2",
+      "objectName": "ship-2",
       "action": "drive"
     }
   ],
   [
     "ArrowUp",
     {
-      "shipName": "ship-2",
+      "objectName": "ship-2",
       "action": "torpedo",
       "noRepeat": true
     }
@@ -67,8 +67,32 @@
   [
     "ShiftRight",
     {
-      "shipName": "ship-2",
+      "objectName": "ship-2",
       "action": "rotate-slow"
+    }
+  ],
+  [
+    "KeyT",
+    {
+      "objectName": "display",
+      "action": "toggle-animation",
+      "noRepeat": true
+    }
+  ],
+  [
+    "Period",
+    {
+      "objectName": "display",
+      "action": "step-animation",
+      "noRepeat": true
+    }
+  ],
+  [
+    "KeyR",
+    {
+      "objectName": "display",
+      "action": "toggle-round-screen",
+      "noRepeat": true
     }
   ]
 ]

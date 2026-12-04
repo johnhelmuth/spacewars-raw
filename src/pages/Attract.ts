@@ -1,14 +1,15 @@
 import {AttractView} from "../views/attract-views/AttractView.ts";
+import type {GameResult} from "./Game.ts";
 
 export class Attract extends EventTarget {
 
   appElement: HTMLElement;
   view: AttractView;
 
-  constructor(appEl: HTMLElement) {
+  constructor(appEl: HTMLElement, gameResult?: GameResult) {
     super();
     this.appElement = appEl;
-    this.view = new AttractView(this.appElement);
+    this.view = new AttractView(this.appElement, gameResult);
     this.setupListeners();
   }
   setupListeners() {

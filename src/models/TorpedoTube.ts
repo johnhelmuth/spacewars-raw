@@ -60,7 +60,7 @@ export class TorpedoTube extends EventTarget {
     this.ship.dispatchEvent(new TorpedoEvent(this.ship, {
       objectName: 'torpedo',
       params: {
-        name: `Torpedo ${this.ship.name}-${this.index++}`,
+        name: `torpedo-${this.index++}`,
         position,
         facing,
         velocity,
