@@ -2,7 +2,7 @@
   {
     "objectName": "ship",
     "params": {
-      "name": "ship-1",
+      "name": "needle",
       "position": {
         "x": -600,
         "y": 0
@@ -18,12 +18,12 @@
         "engineOn": false
       }
     },
-    "viewName": "ship-1-view"
+    "viewName": "ship-needle-view"
   },
   {
     "objectName": "ship",
     "params": {
-      "name": "ship-2",
+      "name": "wedge",
       "position": {
         "x": 600,
         "y": 0
@@ -39,7 +39,7 @@
         "engineOn": false
       }
     },
-    "viewName": "ship-2-view"
+    "viewName": "ship-wedge-view"
   },
   {
     "objectName": "star",

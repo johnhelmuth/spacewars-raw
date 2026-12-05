@@ -2,28 +2,28 @@
   [
     "KeyA",
     {
-      "objectName": "ship-1",
+      "objectName": "needle",
       "action": "rotate-left"
     }
   ],
   [
     "KeyD",
     {
-      "objectName": "ship-1",
+      "objectName": "needle",
       "action": "rotate-right"
     }
   ],
   [
     "KeyS",
     {
-      "objectName": "ship-1",
+      "objectName": "needle",
       "action": "drive"
     }
   ],
   [
     "KeyW",
     {
-      "objectName": "ship-1",
+      "objectName": "needle",
       "action": "torpedo",
       "noRepeat": true
     }
@@ -31,35 +31,35 @@
   [
     "ShiftLeft",
     {
-      "objectName": "ship-1",
+      "objectName": "needle",
       "action": "rotate-slow"
     }
   ],
   [
     "ArrowLeft",
     {
-      "objectName": "ship-2",
+      "objectName": "wedge",
       "action": "rotate-left"
     }
   ],
   [
     "ArrowRight",
     {
-      "objectName": "ship-2",
+      "objectName": "wedge",
       "action": "rotate-right"
     }
   ],
   [
     "ArrowDown",
     {
-      "objectName": "ship-2",
+      "objectName": "wedge",
       "action": "drive"
     }
   ],
   [
     "ArrowUp",
     {
-      "objectName": "ship-2",
+      "objectName": "wedge",
       "action": "torpedo",
       "noRepeat": true
     }
@@ -67,7 +67,7 @@
   [
     "ShiftRight",
     {
-      "objectName": "ship-2",
+      "objectName": "wedge",
       "action": "rotate-slow"
     }
   ],

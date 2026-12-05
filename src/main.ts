@@ -16,7 +16,7 @@ if (! appEl) {
 const PAGE_GAME = "GAME";
 const PAGE_ATTRACT = "ATTRACT";
 
-const pageOrder = [PAGE_ATTRACT, PAGE_GAME, ];
+const pageOrder = [PAGE_GAME, ];
 
 let currentPageIdx = 0;
 

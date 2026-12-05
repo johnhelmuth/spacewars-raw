@@ -162,7 +162,7 @@ p {
       opacity: 0;
       scale: 0;
 
-      transition: all .2s allow-discrete;
+      transition: all 1s allow-discrete;
 
       @starting-style {
         opacity: 0;
@@ -245,13 +245,13 @@ p {
     }
   }
 
-  div.controls[data-object-name="ship-1"] {
+  div.controls[data-object-name="ship-1"], div.controls[data-object-name="needle"] {
     .controls-container {
       left: anchor(left);
     }
   }
 
-  div.controls[data-object-name="ship-2"] {
+  div.controls[data-object-name="ship-2"], div.controls[data-object-name="wedge"] {
     .controls-container {
       right: calc(anchor(right));
     }
