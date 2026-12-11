@@ -13,6 +13,7 @@ import {Ship} from "../../models/Ship.ts";
 import {FirstPanelView} from "../game-control-views/FirstPanelView.ts";
 import {LastPanelView} from "../game-control-views/LastPanelView.ts";
 import {KeyHandler} from "../../models/KeyHandler.ts";
+import {KeyEvent} from "../../events/KeyEvent.ts";
 
 export class GameView extends Renderer {
 
@@ -104,8 +105,7 @@ export class GameView extends Renderer {
     this.firstPanelView?.addEventListener('change-round-screen', this._updateRoundScreen);
     this.firstPanelView?.addEventListener('toggle-animation', this._startStopAnimation);
     this.firstPanelView?.addEventListener('step-animation', this._stepAnimation);
-    document.addEventListener('keydown', this._keyDownHandler);
-    document.addEventListener('keyup', this._keyUpHandler);
+    this.keyHandler.addEventListener('key', this._keyHandler);
   }
 
   removeListeners() {
@@ -113,8 +113,7 @@ export class GameView extends Renderer {
     this.firstPanelView?.removeEventListener('change-round-screen', this._updateRoundScreen);
     this.firstPanelView?.removeEventListener('toggle-animation', this._startStopAnimation);
     this.firstPanelView?.removeEventListener('step-animation', this._stepAnimation);
-    document.removeEventListener('keydown', this._keyDownHandler);
-    document.removeEventListener('keyup', this._keyUpHandler);
+    this.keyHandler.removeEventListener('key', this._keyHandler);
   }
 
   _removeObjectListener = (e: Event) => {
@@ -169,73 +168,73 @@ export class GameView extends Renderer {
     this.lastPanelEl = this.parentElement.querySelector<HTMLElement>('#last-panel') || undefined;
   }
 
-  _keyDownHandler = (e: Event) => {
-    if (e instanceof KeyboardEvent) {
-      const binding = this.keyHandler.convertKeyToControl(e.code);
-      if (typeof binding === 'undefined') {
-        return;
-      }
-      const ship = this.game.getObjectByName(binding.objectName) as Ship;
-      if (binding.objectName !== 'display' && typeof ship === 'undefined') {
-        return;
-      }
-      const controlEnabled = binding.objectName === 'display' || !!this.shipControlsEnabled.get(binding.objectName);
-      if (controlEnabled) {
-        if (!!binding.noRepeat && e.repeat) {
-          return;
-        }
-        switch (binding.action) {
-          case 'rotate-left':
-            ship.setRotateDirection('left');
-            break;
-          case 'rotate-right':
-            ship.setRotateDirection('right');
-            break;
-          case 'rotate-slow':
-            ship.setRotateFactor('slow');
-            break;
-          case "drive":
-            ship.switchDriveOn();
-            break;
-          case "torpedo":
-            ship.fireTorpedo();
-            break;
-          case 'toggle-animation':
-            this._startStopAnimation()
-            break;
-          case 'step-animation':
-            this._stepAnimation();
-            break;
-          case 'toggle-round-screen':
-            this._updateRoundScreen();
-            break;
-        }
+  _keyHandler = (e: Event) => {
+    if (e instanceof KeyEvent) {
+      if (e.directionIsDown) {
+        this._keyDownHandler(e);
+      } else {
+        this._keyUpHandler(e);
       }
     }
   }
 
-  _keyUpHandler = (e: Event) => {
-    if (e instanceof KeyboardEvent) {
-      const binding = this.keyHandler.convertKeyToControl(e.code);
-      if (typeof binding === 'undefined') {
-        return;
-      }
-      const ship = this.game.getObjectByName(binding.objectName) as Ship;
-      if (typeof ship === 'undefined') {
+  _keyDownHandler(e: KeyEvent) {
+    const { binding, repeat } = e;
+    const ship = this.game.getObjectByName(binding.objectName) as Ship;
+    if (binding.objectName !== 'display' && typeof ship === 'undefined') {
+      return;
+    }
+    const controlEnabled = binding.objectName === 'display' || !!this.shipControlsEnabled.get(binding.objectName);
+    if (controlEnabled) {
+      if (!!binding.noRepeat && repeat) {
         return;
       }
       switch (binding.action) {
         case 'rotate-left':
+          ship.setRotateDirection('left');
+          break;
         case 'rotate-right':
-          ship.setRotateDirection('not');
+          ship.setRotateDirection('right');
           break;
         case 'rotate-slow':
-          ship.setRotateFactor('fast');
+          ship.setRotateFactor('slow');
           break;
         case "drive":
-          ship.switchDriveOff();
-          break;``
+          ship.switchDriveOn();
+          break;
+        case "torpedo":
+          ship.fireTorpedo();
+          break;
+        case 'toggle-animation':
+          this._startStopAnimation()
+          break;
+        case 'step-animation':
+          this._stepAnimation();
+          break;
+        case 'toggle-round-screen':
+          this._updateRoundScreen();
+          break;
       }
+    }
+  }
+
+  _keyUpHandler = (e: KeyEvent) => {
+    const { binding } = e;
+    const ship = this.game.getObjectByName(binding.objectName) as Ship;
+    if (typeof ship === 'undefined') {
+      return;
+    }
+    switch (binding.action) {
+      case 'rotate-left':
+      case 'rotate-right':
+        ship.setRotateDirection('not');
+        break;
+      case 'rotate-slow':
+        ship.setRotateFactor('fast');
+        break;
+      case "drive":
+        ship.switchDriveOff();
+        break;
     }
   }
 

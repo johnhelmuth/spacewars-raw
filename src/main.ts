@@ -38,7 +38,7 @@ function renderPage(gameResult?: GameResult) {
         game.addEventListener('stopped', gameStopped);
         break;
       case PAGE_ATTRACT:
-        attract = new Attract(appEl, gameResult);
+        attract = new Attract(appEl, keyHandler, gameResult);
         attract.addEventListener('stopped', attractStopped)
         break;
     }

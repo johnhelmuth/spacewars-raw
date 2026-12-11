@@ -6,12 +6,17 @@ import {Velocity} from "../../types/geometry.ts";
 import {ShipNeedleView} from "../game-views/ShipNeedleView.ts";
 import type {SpaceObjectView} from "../game-views/SpaceObjectView.ts";
 import {ShipWedgeView} from "../game-views/ShipWedgeView.ts";
+import type {KeyHandler} from "../../models/KeyHandler.ts";
+import {KeyEvent} from "../../events/KeyEvent.ts";
 
+const ATTRACT_ROTATE_PER_SECOND = 20;
+const MANUAL_ROTATE_PER_SECOND = 40;
 
 class AttractView extends Renderer {
 
   gameResult?: GameResult;
   contentEl: HTMLElement;
+  keyHandler: KeyHandler;
 
   shipNeedle?: Ship;
   shipNeedleView?: SpaceObjectView;
@@ -23,7 +28,7 @@ class AttractView extends Renderer {
   shipWedgeParent?: HTMLElement;
   wedgeAnimate?: number;
 
-  constructor(appEl: HTMLElement, gameResult?: GameResult) {
+  constructor(appEl: HTMLElement, keyHandler: KeyHandler, gameResult?: GameResult) {
     const screenEl = appEl.querySelector<HTMLDivElement>('#screen') || undefined;
     if (typeof screenEl === 'undefined') {
       throw new Error('Could not find screen element in AttractView');
@@ -37,6 +42,7 @@ class AttractView extends Renderer {
     contentEl.classList.add('attract-mode');
     this.contentEl = contentEl;
     this.gameResult = gameResult;
+    this.keyHandler = keyHandler;
     this.render();
     this.setupListeners();
   }
@@ -81,11 +87,85 @@ class AttractView extends Renderer {
     if (this.hasInner) {
       this.inner.addEventListener('click', this.sendStartGame)
     }
+    this.keyHandler.addEventListener('key', this.handleKey);
   }
 
   removeListeners() {
     if (this.hasInner) {
       this.inner.removeEventListener('click', this.sendStartGame)
+    }
+    this.keyHandler.removeEventListener('key', this.handleKey);
+  }
+
+  handleKey = (e: Event) => {
+    if (e instanceof KeyEvent) {
+      if (e.directionIsDown) {
+        this.keyDownHandler(e);
+      } else {
+        return this.keyUpHandler(e);
+      }
+    }
+  }
+
+  keyDownHandler(e: KeyEvent) {
+    const { binding, repeat } = e;
+    if (binding.objectName == 'display') {
+      return;
+    }
+    const ship = this.getShipByName(binding.objectName);
+    if (typeof ship !== 'undefined') {
+      if (!!binding.noRepeat && repeat) {
+        return;
+      }
+      switch (binding.action) {
+        case 'rotate-left':
+          ship.rotateAnglePerSecond = MANUAL_ROTATE_PER_SECOND;
+          ship.setRotateDirection('left');
+          break;
+        case 'rotate-right':
+          ship.rotateAnglePerSecond = MANUAL_ROTATE_PER_SECOND;
+          ship.setRotateDirection('right');
+          break;
+        case 'rotate-slow':
+          ship.setRotateFactor('slow');
+          break;
+        case "drive":
+          ship.switchDriveOn();
+          break;
+        case "torpedo":
+          ship.fireTorpedo();
+          break;
+      }
+    }
+  }
+
+  keyUpHandler(e: KeyEvent) {
+    const { binding } = e;
+    if (binding.objectName === 'display') {
+      return;
+    }
+    const ship = this.getShipByName(binding.objectName);
+    if (typeof ship === 'undefined') {
+      return;
+    }
+    switch (binding.action) {
+      case 'rotate-left':
+      case 'rotate-right':
+
+        ship.setRotateDirection('not');
+        break;
+      case 'rotate-slow':
+        ship.setRotateFactor('fast');
+        break;
+      case "drive":
+        ship.switchDriveOff();
+        break;
+    }
+  }
+
+  getShipByName(objectName: string) {
+    if (['needle', 'wedge'].includes(objectName)) {
+      return objectName === 'wedge' ? this.shipWedge : this.shipNeedle;
     }
   }
 
@@ -134,7 +214,7 @@ class AttractView extends Renderer {
     this.shipNeedleView.render();
     const tickPeriod = 1/60;
     this.shipNeedle.setRotateDirection('left');
-    this.shipNeedle.rotateAnglePerSecond = 20;
+    this.shipNeedle.rotateAnglePerSecond = ATTRACT_ROTATE_PER_SECOND;
     this.needleAnimate = setInterval(() => {
       this.shipNeedle?.rotateTick(tickPeriod);
       this.shipNeedleView?.updateRender();
@@ -151,7 +231,7 @@ class AttractView extends Renderer {
     this.shipWedgeView.render();
     const tickPeriod = 1/60;
     this.shipWedge.setRotateDirection('right');
-    this.shipWedge.rotateAnglePerSecond = 20;
+    this.shipWedge.rotateAnglePerSecond = ATTRACT_ROTATE_PER_SECOND;
     this.wedgeAnimate = setInterval(() => {
       this.shipWedge?.rotateTick(tickPeriod);
       this.shipWedgeView?.updateRender();

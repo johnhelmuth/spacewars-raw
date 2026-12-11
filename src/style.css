@@ -109,7 +109,7 @@ p {
 
   margin: 0;
   padding: 0;
-
+  container: first-panel / size;
   ul {
     list-style: none;
     margin: .25rem 0 0;
@@ -146,6 +146,7 @@ p {
   }
 }
 #last-panel {
+  container: first-panel / size;
   anchor-name: --last-panel;
   grid-template-columns: max-content max-content;
   grid-template-areas: "controls1 controls2";
@@ -262,6 +263,7 @@ p {
 
 #middle-panel {
 
+  container: middle-panel / size;
   display: flex;
   flex-direction: row;
   place-content: center;
@@ -294,6 +296,7 @@ p {
 
   .screen .attract-screen {
 
+    container: attract-screen / size;
     margin: 3rem;
 
     display: grid;
