@@ -1,12 +1,12 @@
 import './style.css'
 import {Game, type GameResult} from "./pages/Game.ts";
 import {Attract} from "./pages/Attract.ts";
-import type {CtlKeyBindings} from "./views/game-views/GameView.ts";
 import type {SceneSpec} from "./models/Scene.ts";
 
 import sceneOptions from './config/scene.json';
 import objectDefinitions from './config/objects.json';
-import ctlKeyBindings from './config/keyBindings.json';
+import keyBindings from './config/keyBindings.json';
+import {type KeyBindingsType, KeyHandler} from "./models/KeyHandler.ts";
 
 const appEl = document.querySelector<HTMLElement>('#app') || undefined;
 if (! appEl) {
@@ -16,12 +16,13 @@ if (! appEl) {
 const PAGE_GAME = "GAME";
 const PAGE_ATTRACT = "ATTRACT";
 
-const pageOrder = [PAGE_GAME, ];
+const pageOrder = [PAGE_ATTRACT,PAGE_GAME ];
 
 let currentPageIdx = 0;
 
 let game: Game | undefined;
 let attract: Attract | undefined;
+const keyHandler = new KeyHandler(keyBindings as KeyBindingsType);
 
 renderPage();
 
@@ -33,7 +34,7 @@ function renderPage(gameResult?: GameResult) {
   if (currentPage) {
     switch (currentPage) {
       case PAGE_GAME:
-        game = new Game(appEl, objectDefinitions as SceneSpec, sceneOptions, ctlKeyBindings as CtlKeyBindings);
+        game = new Game(appEl, objectDefinitions as SceneSpec, sceneOptions, keyHandler);
         game.addEventListener('stopped', gameStopped);
         break;
       case PAGE_ATTRACT:

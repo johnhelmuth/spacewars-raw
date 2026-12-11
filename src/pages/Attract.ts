@@ -1,4 +1,4 @@
-import {AttractView} from "../views/attract-views/AttractView.ts";
+import AttractView from "../views/attract-views/AttractView.ts";
 import type {GameResult} from "./Game.ts";
 
 export class Attract extends EventTarget {
@@ -12,6 +12,7 @@ export class Attract extends EventTarget {
     this.view = new AttractView(this.appElement, gameResult);
     this.setupListeners();
   }
+
   setupListeners() {
     this.view.addEventListener('stopped', this.handleStopped)
   }

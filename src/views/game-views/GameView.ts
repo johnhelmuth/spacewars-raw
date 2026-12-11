@@ -12,22 +12,7 @@ import {RemoveObjectEvent} from "../../events/RemoveObjectEvent.ts";
 import {Ship} from "../../models/Ship.ts";
 import {FirstPanelView} from "../game-control-views/FirstPanelView.ts";
 import {LastPanelView} from "../game-control-views/LastPanelView.ts";
-
-export type ShipCtlKeyBinding = {
-  objectName: string | 'display',
-  action:
-    'rotate-left' |
-    'rotate-right' |
-    'rotate-slow' |
-    'drive' |
-    'torpedo' |
-    'toggle-animation' |
-    'step-animation' |
-    'toggle-round-screen',
-  noRepeat?: boolean
-};
-
-export type CtlKeyBindings = Array<[string, ShipCtlKeyBinding]>;
+import {KeyHandler} from "../../models/KeyHandler.ts";
 
 export class GameView extends Renderer {
 
@@ -49,14 +34,15 @@ export class GameView extends Renderer {
   /* lastPanelView is the object that renders the last panel. */
   lastPanelView?: LastPanelView;
 
-  controlsSetupMap = new Map<string, boolean>();
-  shipsCtlKeyMap: Map<string, ShipCtlKeyBinding>;
+  shipControlsEnabled = new Map<string, boolean>();
 
-  constructor(game: Game, gameElement: HTMLElement, options: GameOptions, ctlKeyBindings: CtlKeyBindings) {
+  keyHandler: KeyHandler;
+
+  constructor(game: Game, gameElement: HTMLElement, options: GameOptions, keyHandler: KeyHandler) {
     super(gameElement); /* This makes the gameElement the container for the things controlled by this object. */
     this.game = game;
     this.options = options;
-    this.shipsCtlKeyMap = new Map<string, ShipCtlKeyBinding>(ctlKeyBindings);
+    this.keyHandler = keyHandler;
     this.setupUI(); /* This divvies up the separate components of the game UI */
   }
 
@@ -102,7 +88,7 @@ export class GameView extends Renderer {
     if (ships.length < 1) {
       return;
     }
-    ships.forEach(ship => this.controlsSetupMap.set(ship.name, true))
+    ships.forEach(ship => this.shipControlsEnabled.set(ship.name, true))
     this.lastPanelView = new LastPanelView(this.lastPanelEl, ships);
   }
 
@@ -134,9 +120,9 @@ export class GameView extends Renderer {
   _removeObjectListener = (e: Event) => {
     if (e instanceof RemoveObjectEvent) {
       const o = e.object;
-      const controlsEnabled = this.controlsSetupMap.get(o.name);
+      const controlsEnabled = this.shipControlsEnabled.get(o.name);
       if (typeof controlsEnabled !== 'undefined') {
-        this.controlsSetupMap.set(o.name, false);
+        this.shipControlsEnabled.set(o.name, false);
       }
       this.dispatchEvent(e.clone())
     }
@@ -183,13 +169,9 @@ export class GameView extends Renderer {
     this.lastPanelEl = this.parentElement.querySelector<HTMLElement>('#last-panel') || undefined;
   }
 
-  convertKeyToControl(keyCode: string) {
-    return this.shipsCtlKeyMap.get(keyCode) as ShipCtlKeyBinding;
-  }
-
   _keyDownHandler = (e: Event) => {
     if (e instanceof KeyboardEvent) {
-      const binding = this.convertKeyToControl(e.code);
+      const binding = this.keyHandler.convertKeyToControl(e.code);
       if (typeof binding === 'undefined') {
         return;
       }
@@ -197,7 +179,7 @@ export class GameView extends Renderer {
       if (binding.objectName !== 'display' && typeof ship === 'undefined') {
         return;
       }
-      const controlEnabled = binding.objectName === 'display' || !!this.controlsSetupMap.get(binding.objectName);
+      const controlEnabled = binding.objectName === 'display' || !!this.shipControlsEnabled.get(binding.objectName);
       if (controlEnabled) {
         if (!!binding.noRepeat && e.repeat) {
           return;
@@ -234,7 +216,7 @@ export class GameView extends Renderer {
 
   _keyUpHandler = (e: Event) => {
     if (e instanceof KeyboardEvent) {
-      const binding = this.convertKeyToControl(e.code);
+      const binding = this.keyHandler.convertKeyToControl(e.code);
       if (typeof binding === 'undefined') {
         return;
       }

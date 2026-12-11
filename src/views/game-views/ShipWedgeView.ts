@@ -25,7 +25,7 @@ export class ShipWedgeView extends SpaceObjectView {
             C -10,12 -11,20 -10,24
             Q -8,20 -3,20
             "
-     />      
+     />
     `;
   }
 

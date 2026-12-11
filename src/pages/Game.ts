@@ -8,10 +8,11 @@
 import Scene, {type SceneSpec} from "../models/Scene.ts";
 import {SpaceObjectViewFactory} from "../views/game-views/SpaceObjectViewFactory.ts";
 import {SpaceObjectFactory} from "../models/SpaceObjectFactory.ts";
-import {type CtlKeyBindings, GameView} from "../views/game-views/GameView.ts";
+import {GameView} from "../views/game-views/GameView.ts";
 import {RemoveObjectEvent} from "../events/RemoveObjectEvent.ts";
 import {Ship} from "../models/Ship.ts";
 import type {SpaceObject} from "../models/SpaceObject.ts";
+import type {KeyHandler} from "../models/KeyHandler.ts";
 
 export interface GameOptions {
   dimensions: { width: number; height: number };
@@ -32,25 +33,23 @@ export class Game extends EventTarget {
 
   options: GameOptions;
   gameData: SceneSpec;
-  keyBindings: CtlKeyBindings;
   objectFactory: SpaceObjectFactory;
   objectViewFactory: SpaceObjectViewFactory;
   _scene?: Scene;
   gameView: GameView;
   result?: GameResult;
 
-  constructor(gameEl: HTMLElement, gameData: SceneSpec, options: GameOptions, ctlKeyBindings: CtlKeyBindings) {
+  constructor(gameEl: HTMLElement, gameData: SceneSpec, options: GameOptions, keyHandler: KeyHandler) {
     super();
     this.gameElement = gameEl;
     this.options = options;
     this.gameData = gameData;
-    this.keyBindings = ctlKeyBindings;
     const {dimensions, showGrid = false} = this.options;
     this.objectViewFactory = new SpaceObjectViewFactory(
       {dimensions, showGrid}
     )
     this.objectFactory = new SpaceObjectFactory(this.objectViewFactory);
-    this.gameView = new GameView(this, this.gameElement, this.options, this.keyBindings);
+    this.gameView = new GameView(this, this.gameElement, this.options, keyHandler);
     this._scene = new Scene(this.options, this.objectFactory, this.gameView.screenElement);
     this.objectViewFactory.setParentElement(this.scene.sceneView.inner);
     this.startGame();

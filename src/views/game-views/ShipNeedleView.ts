@@ -13,7 +13,7 @@ export class ShipNeedleView extends SpaceObjectView {
 
   shape() {
     return `
-      <path d="M 0,-32 3,32 L -3,32 L 0,-32 M 3,32 L 8,32 8,20 3,12 M -3,32 L -8,32 -8,20 -3,12 " />      
+      <path d="M 0,-32 3,32 L -3,32 L 0,-32 M 3,32 L 8,32 8,20 3,12 M -3,32 L -8,32 -8,20 -3,12 " /> 
     `;
   }
 
