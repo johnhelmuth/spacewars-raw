@@ -8,6 +8,8 @@ import type {SpaceObjectView} from "../game-views/SpaceObjectView.ts";
 import {ShipWedgeView} from "../game-views/ShipWedgeView.ts";
 import type {KeyHandler} from "../../models/KeyHandler.ts";
 import {KeyEvent} from "../../events/KeyEvent.ts";
+import {Star} from "../../models/Star.ts";
+import {StarView} from "../game-views/StarView.ts";
 
 const ATTRACT_ROTATE_PER_SECOND = 20;
 const MANUAL_ROTATE_PER_SECOND = 40;
@@ -27,6 +29,10 @@ class AttractView extends Renderer {
   shipWedgeView?: SpaceObjectView;
   shipWedgeParent?: HTMLElement;
   wedgeAnimate?: number;
+
+  star?: Star;
+  starView?: StarView;
+  starParent?: HTMLElement;
 
   messageModalEl?: HTMLDivElement;
 
@@ -243,6 +249,15 @@ class AttractView extends Renderer {
     }, tickPeriod*1000)
   }
 
+  renderStar(parent: HTMLElement) {
+    this.star = new Star();
+    this.starView = new StarView(this.star, {
+      dimensions: {width: 128, height: 128},
+      showGrid: false
+    }, parent)
+    this.starView.render();
+  }
+
   renderMessageModal(parent: HTMLElement) {
     if (typeof parent !== 'undefined') {
       const messageModal = parent.querySelector<HTMLDivElement>('.message-modal');
@@ -262,6 +277,10 @@ class AttractView extends Renderer {
       this.shipWedgeParent = this._inner!.querySelector<HTMLElement>('.ship-2 .ship-image') || undefined;
       if (this.shipWedgeParent) {
         this.renderWedge(this.shipWedgeParent);
+      }
+      this.starParent = this._inner!.querySelector<HTMLElement>('.star .star-image') || undefined;
+      if (this.starParent) {
+        this.renderStar(this.starParent);
       }
       this.messageModalEl = this._inner!.querySelector<HTMLDivElement>('.message-modal-dialog') || undefined;
       if (this.messageModalEl && this.gameResult) {
@@ -304,6 +323,15 @@ class AttractView extends Renderer {
                 <li><strong>Down Arrow</strong> - Fire the ship's drive.</li>
                 <li><strong>Up Arrow</strong> - Launch a torpedo.</li>
             </ul>
+          </div>
+        </div>
+        <div class="star">
+          <div class="star-image"></div>
+          <div class="instructions">
+            <p>This is the Star.</p>
+            <p>It is not controlled. It pulls everything on the screen towards itself. You loose the game if you run into it.</p>
+          </div>
+          <div class="keys">
           </div>
         </div>
         <div class="actions">

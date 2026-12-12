@@ -165,7 +165,7 @@ export class GameView extends Renderer {
       this._screenElement.classList.remove('round-screen');
     }
     this.firstPanelEl = this.parentElement.querySelector<HTMLElement>('#first-panel') || undefined;
-    this.lastPanelEl = this.parentElement.querySelector<HTMLElement>('#last-panel') || undefined;
+    this.lastPanelEl = this.parentElement.querySelector<HTMLElement>('#last-panel-controls') || undefined;
   }
 
   _keyHandler = (e: Event) => {

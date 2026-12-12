@@ -25,6 +25,6 @@ export class LastPanelView extends Renderer {
 
   decommView() {
     this.shipControlViews.forEach(scv => scv.decommView());
-    super.decommView(); // TODO : consider calling this.removeSelf() or equivalent directly for this case.
+    super.decommView();
   }
 }

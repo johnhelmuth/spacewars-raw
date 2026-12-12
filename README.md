@@ -9,3 +9,6 @@ computer.
 
 The technology I wanted practice is in was [Typescript](https://en.wikipedia.org/wiki/TypeScript) and [SVG](https://en.wikipedia.org/wiki/SVG) for vector graphics,
 which I thought appropriate considering the display technology used on the PDP-1 over 60 years ago.
+
+The only external dependencies I used was the [Vite frontend build engine](https://vite.dev), and, of course, a bunch
+of Web APIs.

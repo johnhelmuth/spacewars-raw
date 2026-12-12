@@ -146,116 +146,128 @@ p {
   }
 }
 #last-panel {
-  container: first-panel / size;
-  anchor-name: --last-panel;
-  grid-template-columns: max-content max-content;
-  grid-template-areas: "controls1 controls2";
-  justify-content: space-between;
-  align-items: center;
-  align-content: space-around;
-  height: 0.5rem;
 
-  div.controls {
-    .controls-container {
-      position: absolute;
-      position-anchor: --middle-panel;
-      bottom: calc(anchor(bottom));
-      opacity: 0;
-      scale: 0;
+  container: last-panel / size;
+  grid-template-columns: 1fr max-content;
+  justify-items: stretch;
 
-      transition: all 1s allow-discrete;
+  #last-panel-controls {
+    grid-column: 1 / 2;
+    anchor-name: --last-panel-controls;
 
-      @starting-style {
+
+    div.controls {
+      .controls-container {
+        position: absolute;
+        position-anchor: --middle-panel;
+        bottom: calc(anchor(bottom));
         opacity: 0;
         scale: 0;
+
+        transition: all 1s allow-discrete;
+
+        @starting-style {
+          opacity: 0;
+          scale: 0;
+        }
       }
-    }
 
-    &.open .controls-container {
-      opacity: 0.8;
-      scale: 1;
-    }
+      &.open .controls-container {
+        opacity: 0.8;
+        scale: 1;
+      }
 
-    ul {
-      display: grid;
-      grid-template-columns: max-content 5rem 5rem;
-      grid-template-areas: "label value value";
-      margin: 0.5rem;
-      list-style: none;
-      padding: 0;
-
-      .property-display {
-        grid-column: 1 / -1;
+      ul {
         display: grid;
-        grid-template-columns: subgrid;
+        grid-template-columns: max-content 5rem 5rem;
         grid-template-areas: "label value value";
-        gap: .25rem;
+        margin: 0.5rem;
+        list-style: none;
+        padding: 0;
 
-        &.vector {
-          grid-template-areas: "label value1 value2";
-        }
+        .property-display {
+          grid-column: 1 / -1;
+          display: grid;
+          grid-template-columns: subgrid;
+          grid-template-areas: "label value value";
+          gap: .25rem;
 
-        .label {
-          grid-area: label;
-          text-align: right;
-        }
+          &.vector {
+            grid-template-areas: "label value1 value2";
+          }
 
-        .value {
-          color: var(--code);
-          background-color: var(--code-bg);
-          grid-area: value;
-          margin: 0.25rem;
-          font-size: .9rem;
-          padding: 0.25rem;
+          .label {
+            grid-area: label;
+            text-align: right;
+          }
 
-          &.engine-state {
-            font-weight: bold;
+          .value {
+            color: var(--code);
+            background-color: var(--code-bg);
+            grid-area: value;
+            margin: 0.25rem;
+            font-size: .9rem;
+            padding: 0.25rem;
+
+            &.engine-state {
+              font-weight: bold;
+            }
+          }
+
+          &.vector .value1 {
+            grid-area: value1;
+          }
+
+          &.vector .value2 {
+            grid-area: value2;
           }
         }
-
-        &.vector .value1 {
-          grid-area: value1;
-        }
-
-        &.vector .value2 {
-          grid-area: value2;
-        }
       }
     }
-  }
 
-  div.controls[data-object-name="ship-1"] {
-    grid-area: controls1;
-  }
-
-  div.controls[data-object-name="ship-2"] {
-    grid-area: controls2;
-  }
-
-  div.controls svg.accordion-button {
-    width: 1rem;
-
-    path {
-      d: path("M -8,-8 L 8,-8 L 0,8 Z");
+    div.controls[data-object-name="ship-1"], div.controls[data-object-name="needle"] {
+      .controls-container {
+        left: anchor(left);
+      }
     }
-  }
 
-  div.controls.open svg.accordion-button {
-    path {
-      d: path("M -8,8 L 8,8 L 0,-8 Z");
+    div.controls[data-object-name="ship-2"], div.controls[data-object-name="wedge"] {
+      .controls-container {
+        right: calc(anchor(right));
+      }
     }
-  }
 
-  div.controls[data-object-name="ship-1"], div.controls[data-object-name="needle"] {
-    .controls-container {
+    div.controls svg.accordion-button {
+      width: 1rem;
+      position: absolute;
+      position-anchor: --last-panel-controls;
+      bottom: calc(anchor(bottom) - .3rem);
+
+      path {
+        d: path("M -8,-8 L 8,-8 L 0,8 Z");
+      }
+    }
+
+    div.controls.open svg.accordion-button {
+      path {
+        d: path("M -8,8 L 8,8 L 0,-8 Z");
+      }
+    }
+
+    div.controls[data-object-name="ship-1"] svg.accordion-button, div.controls[data-object-name="needle"] svg.accordion-button {
       left: anchor(left);
     }
+
+    div.controls[data-object-name="ship-2"] svg.accordion-button, div.controls[data-object-name="wedge"] svg.accordion-button {
+      right: calc(anchor(right) + 1rem);
+    }
   }
 
-  div.controls[data-object-name="ship-2"], div.controls[data-object-name="wedge"] {
-    .controls-container {
-      right: calc(anchor(right));
-    }
+  .about {
+    justify-self: end;
+    font-size: .75rem;
+    line-height: 1;
+    color: hsl(from currentColor H S 75%);
   }
 
 }
@@ -317,9 +329,14 @@ p {
     grid-template-areas: "note    note    note"
                          "ship1   ship1   ship1"
                          "ship2   ship2   ship2"
+                         "star    star    star"
                          "actions actions actions"
                         ;
     grid-auto-rows: max-content;
+
+    row-gap: 1rem;
+
+    row-rule: 1px solid grey;
 
     .note {
       margin: 2rem 0;
@@ -328,7 +345,7 @@ p {
       grid-area: note;
     }
 
-    .ship {
+    .ship,.star {
       display: grid;
       grid-template-columns: subgrid;
       grid-template-areas: "ship instructions instructions"
@@ -336,7 +353,7 @@ p {
       align-items: center;
       justify-items: left;
 
-      .ship-image {
+      .ship-image, .star-image {
         grid-area: ship;
         justify-self: center;
 
@@ -344,6 +361,10 @@ p {
       .instructions {
         grid-area: instructions;
         text-align: left;
+
+        p {
+          margin-bottom: .5rem;
+        }
       }
       .keys {
         grid-area: keys;
@@ -361,6 +382,9 @@ p {
     }
     .ship-2 {
       grid-area: ship2;
+    }
+    .star {
+      grid-area: star;
     }
     .actions {
       grid-area: actions;
