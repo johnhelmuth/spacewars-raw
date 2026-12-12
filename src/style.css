@@ -369,18 +369,15 @@ p {
   }
 }
 
+.message-modal-dialog {
+  border-radius: 0.5rem;
+}
+
 .game-results {
-  height: 100%;
   display: flex;
   flex-direction: column;
   justify-content: center;
 
   font-size: 2rem;
 
-  :first-child {
-    font-size: 3rem;
-    font-style: italic;
-    line-height: 3.2rem;
-    margin: 1rem auto 3rem;
-  }
 }

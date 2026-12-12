@@ -28,6 +28,8 @@ class AttractView extends Renderer {
   shipWedgeParent?: HTMLElement;
   wedgeAnimate?: number;
 
+  messageModalEl?: HTMLDivElement;
+
   constructor(appEl: HTMLElement, keyHandler: KeyHandler, gameResult?: GameResult) {
     const screenEl = appEl.querySelector<HTMLDivElement>('#screen') || undefined;
     if (typeof screenEl === 'undefined') {
@@ -45,12 +47,15 @@ class AttractView extends Renderer {
     this.keyHandler = keyHandler;
     this.render();
     this.setupListeners();
+    if (gameResult) {
+      this.openMessageModal();
+    }
   }
 
-  getGameResultDescription(gameResult: GameResult) {
+  getGameResultDescription() {
     let message = 'Unknown winner';
     let detailedMessage = '';
-    const {winner, loser} = gameResult;
+    const {winner, loser} = this.gameResult || {};
     if (winner) {
       message = `${winner.prettyName} won!`;
       if (loser) {
@@ -77,7 +82,7 @@ class AttractView extends Renderer {
     }
     return `
       <div class="game-results">
-        <p>${message}</p>
+        <h3>${message}</h3>
         <p>${detailedMessage}</p>
       </div>
     `;
@@ -238,6 +243,15 @@ class AttractView extends Renderer {
     }, tickPeriod*1000)
   }
 
+  renderMessageModal(parent: HTMLElement) {
+    if (typeof parent !== 'undefined') {
+      const messageModal = parent.querySelector<HTMLDivElement>('.message-modal');
+      if (messageModal) {
+        messageModal.innerHTML = this.getGameResultDescription();
+      }
+    }
+  }
+
   render() {
     super.render();
     if (this.hasInner) {
@@ -249,11 +263,14 @@ class AttractView extends Renderer {
       if (this.shipWedgeParent) {
         this.renderWedge(this.shipWedgeParent);
       }
+      this.messageModalEl = this._inner!.querySelector<HTMLDivElement>('.message-modal-dialog') || undefined;
+      if (this.messageModalEl && this.gameResult) {
+        this.renderMessageModal(this.messageModalEl);
+      }
     }
   }
 
   renderString() {
-
     return `
       <div class="attract-screen">
         <div class="note">
@@ -292,9 +309,18 @@ class AttractView extends Renderer {
         <div class="actions">
           <button id="start-game">Start game</button>
         </div>
+        <dialog closedby="any" class="message-modal-dialog">
+          <div class="message-modal"></div>
+        </dialog>
       </div>
     `;
 
+  }
+
+  openMessageModal() {
+    if (this.messageModalEl && this.messageModalEl instanceof HTMLDialogElement) {
+      this.messageModalEl.showModal();
+    }
   }
 
   sendStartGame = () => {
