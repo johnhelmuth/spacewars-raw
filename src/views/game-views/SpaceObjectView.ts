@@ -151,6 +151,7 @@ export abstract class SpaceObjectView extends Renderer {
             class="space-object ${this.object.type}"
             id="${this.object.id}"
             data-object-name="${this.object.name}"
+            data-object-state="${this.object.state}"
             ${this.renderAttributes({ height: this.height, width: this.width })}
             ${this.globalPositionAsAttributes}
             style="${this.transformStyle}"
@@ -162,6 +163,10 @@ export abstract class SpaceObjectView extends Renderer {
           </svg> 
     `;
     //  + this.grid() // TODO: Put this back into the rendered space object.
+  }
+
+  updateState() {
+    return { 'data-object-state': this.object.state };
   }
 
   updateRender() {
@@ -176,7 +181,8 @@ export abstract class SpaceObjectView extends Renderer {
       x: `${x}px`,
       y: `${y}px`,
       style,
-      viewBox
+      viewBox,
+      ...this.updateState(),
     }
     this.updateSelf(attrs, shapeToRender);
     this.changeShape = false;

@@ -285,6 +285,19 @@ p {
     .ship, .star {
       stroke: var(--screen-object-color);
       stroke-width: 1px;
+
+      .engine-flame path {
+        stroke-width: 0;
+      }
+
+      &[data-object-state~="engine:on"]  {
+        .engine-flame path {
+          stroke-width: 4px;
+          &.engine-flame {
+            stroke: white;
+          }
+        }
+      }
     }
 
     .torpedo {
@@ -300,7 +313,7 @@ p {
     margin: 3rem;
 
     display: grid;
-    grid-template-columns: 13rem 1fr 1fr;
+    grid-template-columns: 20rem 1fr 1fr;
     grid-template-areas: "note    note    note"
                          "ship1   ship1   ship1"
                          "ship2   ship2   ship2"

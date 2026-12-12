@@ -30,6 +30,7 @@ export class SpaceObject extends EventTarget {
   destroyed = false;
   mass?: number;
   destroyedBy?: SpaceObject;
+  state = '' as string;
 
   constructor(params: SpaceObjectParamsType) {
     const { name, position, facing, velocity: { magnitude, direction }, mass = 1 } = params;

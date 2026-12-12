@@ -1,14 +1,19 @@
-import {SpaceObjectView, type SpaceObjectViewOptions} from "./SpaceObjectView.ts";
+import {type SpaceObjectViewOptions} from "./SpaceObjectView.ts";
 import {SpaceObject} from "../../models/SpaceObject.ts";
+import {ShipAbstractView} from "./ShipAbstractView.ts";
 
-export class ShipWedgeView extends SpaceObjectView {
+export class ShipWedgeView extends ShipAbstractView {
 
   constructor(object: SpaceObject, options: SpaceObjectViewOptions, parentElement: HTMLElement | SVGElement) {
     super(object, options, parentElement);
     this.vertices = [
       { x: -11, y: -25 },
-      { x:  11, y:  25 },
+      { x:  11, y:  43 },
     ];
+  }
+
+  get enginePosition() {
+    return { x: -3, y: 24 }
   }
 
   shape() {
@@ -26,7 +31,8 @@ export class ShipWedgeView extends SpaceObjectView {
             Q -8,20 -3,20
             "
      />
-    `;
+    ` + this.engineOnShape()
+        ;
   }
 
 }

@@ -37,6 +37,9 @@ export type RotateDirection = 'not' | 'left' | 'right';
 const FAST_ROTATE_FACTOR = 1;
 const SLOW_ROTATE_FACTOR = 0.06;
 
+export const ENGINE_ON_STATE = "engine:on";
+export const ENGINE_OFF_STATE = "";
+
 export type ShipParamsType = SpaceObjectParamsType & {
   driveParams: DriveParams;
 }
@@ -44,6 +47,7 @@ export class Ship extends SpaceObject {
 
   drive: Drive;
   _tube?: TorpedoTube;
+
   /* rotateFactor - multiplier to rotate fast or slow. Maximum value is 1 */
   rotateFactor: number;
 
@@ -59,6 +63,7 @@ export class Ship extends SpaceObject {
     this.rotateAnglePerSecond = 120; // Degrees per second
     this.rotateFactor = 1.0;
     this.rotateDirection = 'not';
+    this.state = this.drive.engineOn ? ENGINE_ON_STATE : ENGINE_OFF_STATE;
   }
 
   decomm() {
@@ -80,11 +85,13 @@ export class Ship extends SpaceObject {
 
   switchDriveOn() {
     this.drive.switchOn();
+    this.state = ENGINE_ON_STATE;
     this.dispatchUpdated();
   }
 
   switchDriveOff() {
     this.drive.switchOff();
+    this.state = ENGINE_OFF_STATE;
     this.dispatchUpdated();
   }
 
