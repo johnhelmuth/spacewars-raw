@@ -304,8 +304,8 @@ class AttractView extends Renderer {
           <div class="keys">
             <ul>
               <li><strong>A</strong> - Rotate left.</li>
-              <li><strong>S</strong> - Rotate right.</li>
-              <li><strong>D</strong> - Fire the ship's drive.</li>
+              <li><strong>S</strong> - Fire the ship's drive.</li>
+              <li><strong>D</strong> - Rotate right.</li>
               <li><strong>W</strong> - Launch a torpedo.</li>
             </ul>
           </div>
@@ -319,8 +319,8 @@ class AttractView extends Renderer {
           <div class="keys">
             <ul>
                 <li><strong>Left Arrow</strong> - Rotate left.</li>
-                <li><strong>Right Arrow</strong> - Rotate right.</li>
                 <li><strong>Down Arrow</strong> - Fire the ship's drive.</li>
+                <li><strong>Right Arrow</strong> - Rotate right.</li>
                 <li><strong>Up Arrow</strong> - Launch a torpedo.</li>
             </ul>
           </div>

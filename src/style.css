@@ -100,7 +100,8 @@ p {
 
   display: grid;
   grid-template-columns: min-content min-content min-content;
-  padding: 0.5rem;
+  padding: 0;
+  height: 1rem;
   justify-content: space-between;
   align-items: center;
 }
@@ -227,7 +228,7 @@ p {
 
     div.controls[data-object-name="ship-1"], div.controls[data-object-name="needle"] {
       .controls-container {
-        left: anchor(left);
+        left: calc(anchor(left));
       }
     }
 
@@ -241,7 +242,7 @@ p {
       width: 1rem;
       position: absolute;
       position-anchor: --last-panel-controls;
-      bottom: calc(anchor(bottom) - .3rem);
+      top: calc(anchor(top) - .25rem);
 
       path {
         d: path("M -8,-8 L 8,-8 L 0,8 Z");
@@ -255,7 +256,7 @@ p {
     }
 
     div.controls[data-object-name="ship-1"] svg.accordion-button, div.controls[data-object-name="needle"] svg.accordion-button {
-      left: anchor(left);
+      left: calc(anchor(left) + 1rem);
     }
 
     div.controls[data-object-name="ship-2"] svg.accordion-button, div.controls[data-object-name="wedge"] svg.accordion-button {
@@ -266,8 +267,18 @@ p {
   .about {
     justify-self: end;
     font-size: .75rem;
-    line-height: 1;
+    line-height: 1rem;
+    margin-right: 1rem;
     color: hsl(from currentColor H S 75%);
+    span {
+      margin-right: .75rem;
+    }
+    a img {
+      width: 1rem;
+      height: 1rem;
+      position: relative;
+      top: .25rem;
+    }
   }
 
 }
@@ -322,21 +333,31 @@ p {
   .screen .attract-screen {
 
     container: attract-screen / size;
-    margin: 3rem;
+    margin: 2rem;
 
     display: grid;
-    grid-template-columns: 20rem 1fr 1fr;
-    grid-template-areas: "note    note    note"
-                         "ship1   ship1   ship1"
-                         "ship2   ship2   ship2"
-                         "star    star    star"
-                         "actions actions actions"
+    grid-template-columns: 20rem 1fr;
+    grid-template-areas: "note    note"
+                         "ship1   ship1"
+                         "ship2   ship2"
+                         "star    star"
+                         "actions actions"
                         ;
     grid-auto-rows: max-content;
 
-    row-gap: 1rem;
+    row-gap: .75rem;
 
     row-rule: 1px solid grey;
+
+    font-size: 0.95rem;
+    line-height: 1.2;
+
+    @media (width < 800px) {
+      font-size: 0.85rem;
+    }
+    @media (width < 630px) {
+      grid-template-columns: 10rem 1fr;
+    }
 
     .note {
       margin: 2rem 0;
@@ -348,8 +369,8 @@ p {
     .ship,.star {
       display: grid;
       grid-template-columns: subgrid;
-      grid-template-areas: "ship instructions instructions"
-                           "ship keys         keys";
+      grid-template-areas: "ship instructions"
+                           "ship keys";
       align-items: center;
       justify-items: left;
 
