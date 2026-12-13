@@ -204,7 +204,7 @@ p {
 
           .value {
             color: var(--code);
-            background-color: var(--code-bg);
+            background-color: var(--bg);
             grid-area: value;
             margin: 0.25rem;
             font-size: .9rem;
