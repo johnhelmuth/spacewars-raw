@@ -54,8 +54,8 @@ export class TorpedoTube extends EventTarget {
       this.torpedoQueue--;
     }
     this.torpedoCooldown = TORPEDO_COOL_DOWN_PERIOD;
-    const { position: shipPos, facing } = this.ship as Ship;
-    const position = translateVector(shipPos, new Vector({direction: facing, magnitude: 42}))
+    const { facing } = this.ship as Ship;
+    const position = this.getNewTorpedoPosition();
     const velocity = this.ship.velocity.addVector(new Velocity(this.torpedoSpeed, facing));
     this.ship.dispatchEvent(new TorpedoEvent(this.ship, {
       objectName: 'torpedo',
@@ -69,6 +69,15 @@ export class TorpedoTube extends EventTarget {
       },
       viewName: 'torpedo-view',
     }))
+  }
+
+  getNewTorpedoPosition() {
+    const { position: shipPos, facing } = this.ship as Ship;
+    let torpedoOffset = 42;
+    if (this.ship.velocity.magnitude > torpedoOffset && Math.abs(this.ship.velocity.direction - facing) <= 10.0) {
+      torpedoOffset += this.ship.velocity.magnitude;
+    }
+    return translateVector(shipPos, new Vector({direction: facing, magnitude: torpedoOffset}));
   }
 
   torpedoCreated() {
