@@ -10,6 +10,8 @@ import type {KeyHandler} from "../../models/KeyHandler.ts";
 import {KeyEvent} from "../../events/KeyEvent.ts";
 import {Star} from "../../models/Star.ts";
 import {StarView} from "../game-views/StarView.ts";
+import type {ConfigModel} from "../../models/ConfigModel.ts";
+import {ConfigView} from "./ConfigView.ts";
 
 const ATTRACT_ROTATE_PER_SECOND = 20;
 const MANUAL_ROTATE_PER_SECOND = 40;
@@ -34,9 +36,15 @@ class AttractView extends Renderer {
   starView?: StarView;
   starParent?: HTMLElement;
 
-  messageModalEl?: HTMLDivElement;
+  config: ConfigModel;
+  configView?: ConfigView;
 
-  constructor(appEl: HTMLElement, keyHandler: KeyHandler, gameResult?: GameResult) {
+  startButtonEl?: HTMLElement;
+  messageModalEl?: HTMLDivElement;
+  configModalEl?: HTMLDivElement;
+  configButtonEl?: HTMLElement;
+
+  constructor(appEl: HTMLElement, gameConfig: ConfigModel, keyHandler: KeyHandler, gameResult?: GameResult) {
     const screenEl = appEl.querySelector<HTMLDivElement>('#screen') || undefined;
     if (typeof screenEl === 'undefined') {
       throw new Error('Could not find screen element in AttractView');
@@ -50,6 +58,7 @@ class AttractView extends Renderer {
     contentEl.classList.add('attract-mode');
     this.contentEl = contentEl;
     this.gameResult = gameResult;
+    this.config = gameConfig;
     this.keyHandler = keyHandler;
     this.render();
     this.setupListeners();
@@ -95,15 +104,22 @@ class AttractView extends Renderer {
   }
 
   setupListeners() {
-    if (this.hasInner) {
-      this.inner.addEventListener('click', this.sendStartGame)
+    console.log('setupListeners() this.startButtonEl', this.startButtonEl);
+    if (this.startButtonEl) {
+      this.startButtonEl.addEventListener('click', this.sendStartGame)
+    }
+    if (this.configButtonEl) {
+      this.configButtonEl.addEventListener('click', this.openConfigModal)
     }
     this.keyHandler.addEventListener('key', this.handleKey);
   }
 
   removeListeners() {
-    if (this.hasInner) {
-      this.inner.removeEventListener('click', this.sendStartGame)
+    if (this.startButtonEl) {
+      this.startButtonEl.removeEventListener('click', this.sendStartGame)
+    }
+    if (this.configButtonEl) {
+      this.configButtonEl.removeEventListener('click', this.openConfigModal)
     }
     this.keyHandler.removeEventListener('key', this.handleKey);
   }
@@ -179,8 +195,6 @@ class AttractView extends Renderer {
       return objectName === 'wedge' ? this.shipWedge : this.shipNeedle;
     }
   }
-
-  startGameClicked = () => this.dispatchEvent(new Event('stopped'))
 
   removeSelf() {
     this.removeListeners();
@@ -267,6 +281,14 @@ class AttractView extends Renderer {
     }
   }
 
+  renderConfigModal(parent: HTMLElement) {
+    if (typeof parent !== 'undefined') {
+      if (this.configModalEl) {
+        this.configView = new ConfigView(this.configModalEl, this.config);
+      }
+    }
+  }
+
   render() {
     super.render();
     if (this.hasInner) {
@@ -282,9 +304,15 @@ class AttractView extends Renderer {
       if (this.starParent) {
         this.renderStar(this.starParent);
       }
+      this.startButtonEl = this._inner!.querySelector<HTMLDivElement>('.start-button') || undefined;
+      this.configButtonEl = this._inner!.querySelector<HTMLDivElement>('.config-button') || undefined;
       this.messageModalEl = this._inner!.querySelector<HTMLDivElement>('.message-modal-dialog') || undefined;
       if (this.messageModalEl && this.gameResult) {
         this.renderMessageModal(this.messageModalEl);
+      }
+      this.configModalEl = this._inner!.querySelector<HTMLDivElement>('.config-modal-dialog') || undefined;
+      if (this.configModalEl) {
+        this.renderConfigModal(this.configModalEl);
       }
     }
   }
@@ -335,10 +363,36 @@ class AttractView extends Renderer {
           </div>
         </div>
         <div class="actions">
-          <button id="start-game">Start game</button>
+          <button class="start-button">Start game</button>
+          <div class="config-button">
+            <svg xmlns="http://www.w3.org/2000/svg"
+                 viewBox="-64 -64 128 128"
+            >
+              <title="Gear icon" />
+              <defs>
+                <path id="gear" d="M -7,-8 L 7,-8 L 15,16 h -30 Z" fill="grey" />
+                <mask id="hole-mask">
+                  <rect x="-64" y="-64" width="128" height="128" fill="white"/>
+                  <circle cx="0" cy="0" r="16" fill="black"/>
+                </mask>
+              </defs>
+              <circle cx="0" cy="0" r="45" mask="url(#hole-mask)" fill="grey"/>
+              <use href="#gear" transform="translate(0,-52)" />
+              <use href="#gear" transform="rotate(45) translate(0,-52)" />
+              <use href="#gear" transform=" rotate(90) translate(0,-52)" />
+              <use href="#gear" transform=" rotate(135) translate(0,-52)" />
+              <use href="#gear" transform=" rotate(180) translate(0,-52)" />
+              <use href="#gear" transform=" rotate(225) translate(0,-52)" />
+              <use href="#gear" transform=" rotate(270) translate(0,-52)" />
+              <use href="#gear" transform=" rotate(315) translate(0,-52)" />
+            </svg>
+          </div>
         </div>
         <dialog closedby="any" class="message-modal-dialog">
           <div class="message-modal"></div>
+        </dialog>
+        <dialog closedby="any" class="config-modal-dialog">
+          <div class="config-modal"></div>
         </dialog>
       </div>
     `;
@@ -352,7 +406,15 @@ class AttractView extends Renderer {
   }
 
   sendStartGame = () => {
+    console.log('sendStartGame() called.')
     this.dispatchEvent(new Event('stopped'))
+  }
+
+  openConfigModal = () => {
+    console.log('openConfigModal() called.');
+    if (this.configModalEl && this.configModalEl instanceof HTMLDialogElement) {
+      this.configModalEl.showModal();
+    }
   }
 
 }

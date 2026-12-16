@@ -159,7 +159,7 @@ export class GameView extends Renderer {
     if (!this._screenElement) {
       throw new Error('Screen element not found!');
     }
-    if (this.game.options.roundScreen) {
+    if (this.game.gameOptions.roundScreen) {
       this._screenElement.classList.add('round-screen');
     } else {
       this._screenElement.classList.remove('round-screen');

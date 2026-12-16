@@ -410,6 +410,16 @@ p {
     .actions {
       grid-area: actions;
       margin: 2rem;
+      display: flex;
+
+      * {
+        margin: auto;
+      }
+      .config-button {
+        height: 2rem;
+        width: 2rem;
+        margin: auto 0 auto auto;
+      }
     }
   }
 }

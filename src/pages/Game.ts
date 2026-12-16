@@ -13,6 +13,7 @@ import {RemoveObjectEvent} from "../events/RemoveObjectEvent.ts";
 import {Ship} from "../models/Ship.ts";
 import type {SpaceObject} from "../models/SpaceObject.ts";
 import type {KeyHandler} from "../models/KeyHandler.ts";
+import type {ConfigModel} from "../models/ConfigModel.ts";
 
 export interface GameOptions {
   dimensions: { width: number; height: number };
@@ -31,32 +32,32 @@ export class Game extends EventTarget {
   /* gameElement is the top level container in the HTML document for the game. */
   gameElement: HTMLElement;
 
-  options: GameOptions;
-  gameData: SceneSpec;
+  gameOptions: GameOptions;
+  sceneObjects: SceneSpec;
   objectFactory: SpaceObjectFactory;
   objectViewFactory: SpaceObjectViewFactory;
   _scene?: Scene;
   gameView: GameView;
   result?: GameResult;
 
-  constructor(gameEl: HTMLElement, gameData: SceneSpec, options: GameOptions, keyHandler: KeyHandler) {
+  constructor(gameEl: HTMLElement, gameConfig: ConfigModel, keyHandler: KeyHandler) {
     super();
     this.gameElement = gameEl;
-    this.options = options;
-    this.gameData = gameData;
-    const {dimensions, showGrid = false} = this.options;
+    this.gameOptions = gameConfig.get('gameOptions');
+    this.sceneObjects = gameConfig.get('sceneObjects');
+    const {dimensions, showGrid = false} = this.gameOptions;
     this.objectViewFactory = new SpaceObjectViewFactory(
       {dimensions, showGrid}
     )
     this.objectFactory = new SpaceObjectFactory(this.objectViewFactory);
-    this.gameView = new GameView(this, this.gameElement, this.options, keyHandler);
-    this._scene = new Scene(this.options, this.objectFactory, this.gameView.screenElement);
+    this.gameView = new GameView(this, this.gameElement, this.gameOptions, keyHandler);
+    this._scene = new Scene(this.gameOptions, this.objectFactory, this.gameView.screenElement);
     this.objectViewFactory.setParentElement(this.scene.sceneView.inner);
     this.startGame();
   }
 
   startGame() {
-    this.scene.createObjects(this.gameData);
+    this.scene.createObjects(this.sceneObjects);
     this.gameView.initialize();
     this.setupListeners();
     this.startAnimation();
@@ -107,15 +108,15 @@ export class Game extends EventTarget {
   }
 
   get roundScreen() {
-    if (typeof this.options.roundScreen !== "undefined") {
-      return this.options.roundScreen;
+    if (typeof this.gameOptions.roundScreen !== "undefined") {
+      return this.gameOptions.roundScreen;
     }
     return false;
   }
 
   set roundScreen(val: boolean) {
-    if (typeof this.options.roundScreen !== "undefined") {
-      this.options.roundScreen = val;
+    if (typeof this.gameOptions.roundScreen !== "undefined") {
+      this.gameOptions.roundScreen = val;
     }
   }
 
